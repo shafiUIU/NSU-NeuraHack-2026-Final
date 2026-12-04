@@ -1,4 +1,4 @@
-"""FastAPI server exposing the Water Loss Command UI, intelligence API, ingest & observability."""
+"""FastAPI server exposing the Sosta WASA by ResooL UI, intelligence API, ingest & observability."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from ..engine.service import WaterLossEngine
 from .db import CaseStore, DatabaseUnavailableError
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-UI_PATH = REPO_ROOT / "Water Loss Command.html"
+UI_PATH = REPO_ROOT / "Sosta WASA by ResooL.html"
 DB_PATH = Path(os.getenv("WATERLOSS_DB_PATH", str(REPO_ROOT / "data" / "app_state.sqlite")))
 PREFER_GPU = os.getenv("WATERLOSS_PREFER_GPU", "0") == "1"
 
@@ -169,7 +169,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Water Loss & Leak Prioritization Command API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Sosta WASA by ResooL — Water Loss & Leak Prioritization API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 

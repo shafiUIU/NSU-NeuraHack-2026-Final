@@ -1,4 +1,4 @@
-# Build Completion Status & Final Rehearsal Checklist — Water Loss Command Platform
+# Build Completion Status & Final Rehearsal Checklist — Sosta WASA by ResooL
 
 *Final pre-judging status across deliverables (Sections 13–14) and team ownership.*
 
@@ -8,11 +8,11 @@
 
 | # | Deliverable (PDF Section 13) | Status | Repo Artifact & Verification |
 |---|---|---|---|
-| 1 | Working end-to-end application | **Done (Verified)** | [`backend/engine/`](backend/engine/) + [`backend/app/`](backend/app/) + [`Water Loss Command.html`](Water%20Loss%20Command.html) |
+| 1 | Working end-to-end application | **Done (Verified)** | [`backend/engine/`](backend/engine/) + [`backend/app/`](backend/app/) + [`Sosta WASA by ResooL.html`](Sosta%20WASA%20by%20ResooL.html) |
 | 2 | Setup & deployment instructions | **Done (Verified)** | [`README.md`](README.md), [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | 3 | Architecture diagram (`ingest → roles → fusion → app → monitoring`) | **Done (Verified)** | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`docs/architecture.png`](docs/architecture.png) |
 | 4 | Evidence for ≥3 intelligence roles & validation approach | **Done (`16/16` tests)** | [`backend/engine/train.py`](backend/engine/train.py), [`tests/`](tests/), [`docs/INTELLIGENCE_VALIDATION.md`](docs/INTELLIGENCE_VALIDATION.md) |
-| 5 | Operator UI (queue + map + cases + explanations) | **Done (QA Passed)** | [`Water Loss Command.html`](Water%20Loss%20Command.html) tested at `1280×800` & `375×812` across all views |
+| 5 | Operator UI (queue + map + cases + explanations) | **Done (QA Passed)** | [`Sosta WASA by ResooL.html`](Sosta%20WASA%20by%20ResooL.html) tested at `1280×800` & `375×812` across all views |
 | 6a | Data note (extended history, external sources, limitations) | **Done (Verified)** | [`docs/DATA_NOTE.md`](docs/DATA_NOTE.md), `data/extended/`, `notebooks/01_clean_and_generate_datasets.ipynb` |
 | 6b | Responsible-design note | **Done (Verified)** | [`docs/RESPONSIBLE_DESIGN.md`](docs/RESPONSIBLE_DESIGN.md) |
 | 7 | Observability evidence (`/health`, `/metrics`, JSON logs) | **Done (Refreshed)** | [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md), live `/health` & `/metrics` |

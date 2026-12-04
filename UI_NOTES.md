@@ -1,4 +1,4 @@
-# Water Loss Command — UI & Implementation Notes
+# Sosta WASA by ResooL — UI & Implementation Notes
 
 ## 1. Role Switcher (`Coordinator` / `Crew lead` / `NRW analyst`)
 - **Current state:** Role only controls action buttons inside **Ownership and audit** (`Assign`, `Acknowledge`, `Escalate`, `Close case`, `Mark false positive`) and records the actor name in the audit log.

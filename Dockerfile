@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY Data_Pack ./Data_Pack
 COPY data ./data
 COPY backend ./backend
-COPY ["Water Loss Command.html", "./Water Loss Command.html"]
+COPY ["Sosta WASA by ResooL.html", "./Sosta WASA by ResooL.html"]
 
 EXPOSE 8000
 

@@ -1,6 +1,6 @@
-# Water Loss & Leak Prioritization Command Platform
+# Sosta WASA by ResooL
 
-*NSUCEC NeuraHack 2026 Final (`NSU-NeuraHack-2026-Final`) — Build. Fuse. Prioritize. Deploy. Observe.*
+*Water Loss & Leak Prioritization Command Platform · NSUCEC NeuraHack 2026 Final (`NSU-NeuraHack-2026-Final`)*
 
 An end-to-end decision-support command platform for municipal Non-Revenue Water (NRW) and leak triage across 8 District Metered Areas (DMAs) in Dhaka. Built to operate cleanly on CPU without auto-shutoff valves, auto-billing changes, or water-theft verdicts: it combines Draft 2020-12 schema-strict multi-source ingest, **4 independent CPU intelligence roles**, a **conflict- & staleness-aware Fusion Policy Engine**, **Open-Meteo weather/rainfall disambiguation**, human-owned SQLite case workflows, interactive operator UI + OpenStreetMap/Offline-SVG ward map, chaos-resilience toggles, observability endpoints (`/health`, `/metrics`, PII-redacted JSON logs), and CI + load-test evidence.
 
@@ -42,7 +42,7 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
 | Requirement / Track | Status | Repo Implementation & Verified Evidence |
 |---|---|---|
-| **1. Working end-to-end app** | Verified | [`backend/engine/`](backend/engine/) + [`backend/app/`](backend/app/) + [`Water Loss Command.html`](Water%20Loss%20Command.html) |
+| **1. Working end-to-end app** | Verified | [`backend/engine/`](backend/engine/) + [`backend/app/`](backend/app/) + [`Sosta WASA by ResooL.html`](Sosta%20WASA%20by%20ResooL.html) |
 | **2. Clean-machine deploy & CI** | Verified | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`requirements.txt`](requirements.txt), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | **3. Architecture diagram** | Verified | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`docs/architecture.png`](docs/architecture.png) |
 | **4. ≥3 AI roles & zero-leakage validation** | Verified | 4 roles in [`backend/engine/roles/`](backend/engine/roles/) + [`docs/INTELLIGENCE_VALIDATION.md`](docs/INTELLIGENCE_VALIDATION.md) (`ROC-AUC 0.9483` unseen temporal split) |

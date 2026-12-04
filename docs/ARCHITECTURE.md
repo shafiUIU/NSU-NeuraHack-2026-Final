@@ -1,4 +1,4 @@
-# Water Loss & Leak Prioritization Command Platform — Architecture
+# Sosta WASA by ResooL — Architecture
 
 ![Architecture Diagram](./architecture.png)
 
@@ -31,7 +31,7 @@ flowchart TD
 
   subgraph A["5. App & Workflow"]
     API["FastAPI + SQLite (+ Cache Fallback)"]
-    UI["Water Loss Command UI"]
+    UI["Sosta WASA by ResooL UI"]
   end
 
   subgraph M["6. Monitoring & Load"]
@@ -120,7 +120,7 @@ Four distinct CPU-friendly modules inside `backend/engine/roles/`:
 - **Non-technical:** Connects the intelligence engine to the dashboard, persists human case ownership and audit logs, and serves a cached read-only snapshot if the database fails.
 - **Technical:** Exposes queue, scenario replay, CSV ingest, resilience toggles (`POST /api/resilience` for `model_down`, `role_down`, `db_down`), case workflow transitions (`assign`, `ack`, `escalate`, `close`, `false_positive`), and case audit JSON export.
 
-#### `UI` — `Water Loss Command.html`
+#### `UI` — `Sosta WASA by ResooL.html`
 - **Non-technical:** Operator console for triage, inspection, crew assignment, and resilience testing.
 - **Technical:** Displays ranked Queue, Ward Map (Leaflet + OpenStreetMap with offline SVG fallback), Case details + EN/বাংলা alert, Signals & Fusion breakdown, Ownership & Audit workflow, and System Status (feed freshness, rejected rows, CSV upload, resilience toggles).
 
@@ -142,11 +142,11 @@ Four distinct CPU-friendly modules inside `backend/engine/roles/`:
 
 | Deliverable | Repo Location |
 |---|---|
-| 1. Working end-to-end app | `backend/engine/` + `backend/app/` + `Water Loss Command.html` |
+| 1. Working end-to-end app | `backend/engine/` + `backend/app/` + `Sosta WASA by ResooL.html` |
 | 2. Setup & deploy instructions | `README.md`, `Dockerfile`, `docker-compose.yml` |
 | 3. Architecture diagram | `docs/ARCHITECTURE.md` + `docs/architecture.png` |
 | 4. Intelligence roles & validation | `backend/engine/roles/` + `tests/` + `docs/INTELLIGENCE_VALIDATION.md` |
-| 5. Operator UI | `Water Loss Command.html` |
+| 5. Operator UI | `Sosta WASA by ResooL.html` |
 | 6. Data & Responsible-design notes | `docs/DATA_NOTE.md` + `docs/RESPONSIBLE_DESIGN.md` |
 | 7. Observability evidence | `/health`, `/metrics` + `docs/OBSERVABILITY.md` |
 | 8. Resilience demo | `POST /api/resilience` (`model_down`, `role_down`, `db_down`) + Scenario C + `invalid_ingest.csv` |
