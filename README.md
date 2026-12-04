@@ -182,3 +182,4 @@ python load_test/run_load_test.py
 - Concurrent HTTP load-test report (`0%` error rate): [`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)
 - Automated GitHub Actions CI pipeline: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 - 4-minute judge demonstration runbook (Section 14 aligned): [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
+- Complete non-technical walkthrough & minute-level technical reference: [`docs/REHEARSAL_WALKTHROUGH.md`](docs/REHEARSAL_WALKTHROUGH.md)
