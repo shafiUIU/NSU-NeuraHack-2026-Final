@@ -99,3 +99,26 @@ def test_api_case_workflow_and_db_outage_fallback() -> None:
         m = client.get("/metrics")
         assert m.status_code == 200
         assert m.json()["requests_total"] >= 4
+
+        # Verify crew constraints: off-shift crew blocked (409), CREW-N2 freed on reassignment, capacity enforced
+        st_now = client.get("/api/state").json()
+        n1 = next(cr for cr in st_now["crews"] if cr["id"] == "CREW-N1")
+        n2 = next(cr for cr in st_now["crews"] if cr["id"] == "CREW-N2")
+        assert n1["jobs"] == 1 and n1["status"] == "available"
+        assert n2["jobs"] == 0 and n2["status"] == "available"
+
+        off = client.post("/api/cases/DMA-MDP-007/assign", json={"crew": "CREW-D1 (Day Acoustic Crew 1)", "actor": "Coordinator"})
+        assert off.status_code == 409
+
+        # Fill CREW-N1 second slot cleanly, then confirm 3rd assignment is blocked by capacity (409)
+        r2 = client.post("/api/cases/DMA-MDP-007/assign", json={"crew": "CREW-N1 (Night Acoustic Crew 1)", "actor": "Coordinator"})
+        assert r2.status_code == 200
+        assert next(cr for cr in r2.json()["crews"] if cr["id"] == "CREW-N1")["status"] == "busy"
+        cap = client.post("/api/cases/DMA-BRD-005/assign", json={"crew": "CREW-N1 (Night Acoustic Crew 1)", "actor": "Coordinator"})
+        assert cap.status_code == 409
+
+        # Block excavation crew on verify-first Scenario B case (409)
+        client.post("/api/scenarios/B/replay")
+        exc_blk = client.post("/api/cases/DMA-DHN-003/assign", json={"crew": "CREW-N2 (Night Repair Crew 1)", "actor": "Coordinator"})
+        assert exc_blk.status_code == 409
+        client.post("/api/scenarios/base/replay")

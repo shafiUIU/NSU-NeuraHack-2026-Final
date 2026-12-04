@@ -37,7 +37,7 @@
 | Step | Action in UI | Speaking Cue |
 |---|---|---|
 | 1 | Click **`B · Report flood`** in the top scenario bar. | **Person 1:** *"Now we replay Scenario B: a social-media and hotline burst hits Dhanmondi."* |
-| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** (Point out **`Dhaka weather & rainfall context`** `0.0 mm dry spell`), then click **`Why this rank` (`Signals and fusion`)**. | **Person 2:** *"Our Citizen NLP role deduplicates 11 recent posts (10 burst + 1 baseline) around Dhanmondi 27 across Bangla, English, and Banglish into 3 distinct clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat, and Open-Meteo confirms `0.0 mm` 7-day rainfall so surface complaints aren't monsoon flooding."* |
+| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** (show **`Dhaka weather & rainfall context`** `0.0 mm dry spell`), then click **`Why this rank`** (in Case header or top navigation bar). | **Person 2:** *"Our Citizen NLP role deduplicates 11 recent posts (10 burst + 1 baseline) around Dhanmondi 27 across Bangla, English, and Banglish into 3 distinct clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat, and Open-Meteo confirms `0.0 mm` 7-day rainfall so surface complaints aren't monsoon flooding."* |
 | 3 | Point to **`Confidence 38%`**, **`Review required`** badge, and click **`বাংলা`** in **`Operator alert (evidence-bound)`**. | **Person 2:** *"Instead of dispatching excavation crews blindly on viral noise, the Fusion policy flags the cross-role conflict, caps confidence at 38%, mandates `Review required`, and outputs a verify-first acoustic check in both English and evidence-bound বাংলা."* |
 
 ---
@@ -55,8 +55,8 @@
 
 | Step | Action in UI | Speaking Cue |
 |---|---|---|
-| 1 | Click **`Live baseline`**, open `#1 DMA-GUL-014` → **`Ownership and audit`**. | **Person 1:** *"Back on live baseline, dispatch always remains human-owned. Zero valves, bills, or crews move automatically."* |
-| 2 | With Role = **`Coordinator`**, select a night crew and click **`Assign`**. Switch Role = **`Crew lead`** → click **`Acknowledge`**. Enter resolution code `leak_repaired`, add note, and click **`Close case`**. | **Person 1:** *"We assign the night crew, field lead acknowledges on arrival, and closes the case with a resolution code persisted to SQLite."* |
+| 1 | Click **`Live baseline`**, open **`#1 DMA-GUL-014`**, and scroll directly below **`Operator alert`** to **`Ownership, crew constraints & workflow`**. | **Person 1:** *"Back on live baseline, dispatch and audit sit directly inside the Case below the EN/বাংলা alert. Notice shift and safety constraints are enforced live: off-shift day crews and busy/incompatible crews stay disabled."* |
+| 2 | With Role = **`Coordinator`**, select `CREW-N1` and click **`Assign`** (watch `CREW-N2` free up cleanly). Switch Role = **`Crew lead`** → click **`Acknowledge`**. Enter resolution code `leak_repaired`, add note, and click **`Close case`**. | **Person 1:** *"We assign the night crew, field lead acknowledges on arrival, and closes the case with a resolution code persisted to SQLite—freeing crew slots automatically."* |
 | 3 | Click **`Export audit JSON`** (`/api/cases/DMA-GUL-014/audit` → `DMA-GUL-014_audit.json`). Open downloaded JSON briefly. | **Person 1:** *"Every step appends an immutable audit trail with timestamps, actor role, model version, and policy version."* |
 | 4 | State Section 15 guardrails ([`RESPONSIBLE_DESIGN.md`](RESPONSIBLE_DESIGN.md)). | **Person 2:** *"Across the entire platform, we enforce no accusations or theft verdicts—`illegal_connection_review` stays an audit label only—no autonomous valve/billing actuation, and unit-tested separation keeping `ground_truth_tag` out of all training features."* |
 

@@ -122,6 +122,7 @@ input[type=text],input:not([type]){min-width:200px}
     <div class="ctl-nav" id="ctl-nav">
       <button type="button" class="btn ghost" data-go="queue">Queue</button>
       <button type="button" class="btn ghost" data-go="map">Ward map</button>
+      <button type="button" class="btn ghost" data-go="signals">Why this rank</button>
       <button type="button" class="btn ghost" data-go="system">System status</button>
     </div>
   </div>
@@ -152,6 +153,7 @@ const state = {
   data: null,
   metrics: null,
   view: { n: "queue", id: null },
+  selectedId: null,
   filter: "all",
   lang: "en",
   role: "Coordinator",
@@ -300,9 +302,14 @@ async function uploadCsvFile() {
 }
 
 function go(n, id = null) {
-  state.view = { n, id };
-  const suffix = id ? "-" + id.replace("DMA-", "") : "";
-  history.replaceState(null, "", "#" + n + suffix);
+  const viewName = n === "workflow" ? "case" : n;
+  if (id) state.selectedId = id;
+  const effId = (viewName === "case" || viewName === "signals")
+    ? (id || state.selectedId || (state.data && state.data.cases[0] && state.data.cases[0].id) || null)
+    : null;
+  state.view = { n: viewName, id: effId };
+  const suffix = effId ? "-" + effId.replace("DMA-", "") : "";
+  history.replaceState(null, "", "#" + viewName + suffix);
   render();
   window.scrollTo(0, 0);
 }
@@ -395,7 +402,7 @@ function queueView(d) {
   if (d.role_down) b += `<div class="banner warn"><b>Citizen-report NLP role down.</b> Fused from remaining Temporal, Hydraulic &amp; Impact roles with surfaced gap.</div>`;
 
   const nightSummary = crews.filter(x => x.shift === "night")
-    .map(x => `${esc(x.id)} (${esc(x.name)}): ${x.status === "available" ? `${x.max - x.jobs}/${x.max} slots free` : "busy" + (x.on ? " on " + esc(x.on) : "")}`)
+    .map(x => `${esc(x.id)} (${esc(x.name)}): ${x.status === "available" ? `${x.max - x.jobs}/${x.max} slots free${x.on ? " · on " + esc(x.on) : ""}` : "busy" + (x.on ? " on " + esc(x.on) : "")}`)
     .join(" · ");
   const freeSlots = crews.filter(c => c.shift === "night" && c.status === "available")
     .reduce((s, c) => s + Math.max(0, c.max - c.jobs), 0);
@@ -583,13 +590,93 @@ function weatherCardHtml(c) {
   </div>`;
 }
 
+function crewConstraintInfo(cr, c) {
+  const pat = (c.pattern || "").toLowerCase();
+  const isBilling = pat.includes("billing artifact");
+  const full = cr.jobs >= cr.max;
+  const already = (c.owner || "").startsWith(cr.id + " (") && c.status !== "New";
+  if (cr.status === "off_shift") return { ok: false, reason: `off shift · ${cr.shift}` };
+  if (isBilling) return { ok: false, reason: "blocked · billing audit first" };
+  if (cr.type === "excavation_repair" && c.review) return { ok: false, reason: "blocked · verify-first / review required" };
+  if (already) return { ok: false, reason: "already assigned" };
+  if (full) return { ok: false, reason: `full ${cr.jobs}/${cr.max}${cr.on ? " on " + cr.on : ""}` };
+  return { ok: true, reason: `available · ${cr.max - cr.jobs}/${cr.max} slot${cr.max - cr.jobs === 1 ? "" : "s"} free` };
+}
+
+function ownershipSectionHtml(c, d) {
+  const R = state.role, closed = c.status === "Closed" || c.status === "False positive";
+  const newc = c.owner === "Unassigned", co = R === "Coordinator", fld = R !== "NRW analyst";
+  const ro = Boolean(d.read_only);
+  const dis = x => (ro || closed || x) ? "disabled" : "";
+  const crewStates = d.crews.map(cr => ({ cr, info: crewConstraintInfo(cr, c) }));
+  const eligibleCount = crewStates.filter(x => x.info.ok).length;
+  let selectedAssigned = false;
+  const opts = crewStates.map(({ cr, info }) => {
+    const sel = (!selectedAssigned && info.ok) ? (selectedAssigned = true, " selected") : "";
+    return `<option value="${esc(cr.id + " (" + cr.name + ")")}"${info.ok ? "" : " disabled"}${sel}>${esc(cr.id)} · ${esc(cr.name)} [${esc(info.reason)}]</option>`;
+  }).join("");
+  const freeNightSlots = d.crews.filter(cr => cr.shift === "night" && cr.status !== "off_shift")
+    .reduce((s, cr) => s + Math.max(0, cr.max - cr.jobs), 0);
+  const isBilling = (c.pattern || "").toLowerCase().includes("billing artifact");
+  const constraintNote = closed
+    ? `Case status is ${c.status}: crew slots freed automatically.`
+    : isBilling
+      ? "Dispatch blocked by billing-artifact guardrail: NRW analyst audit or false-positive documentation required before field dispatch."
+      : c.review
+        ? `Night capacity: ${freeNightSlots} free slot(s). Heavy excavation (CREW-N2) blocked while Review Required holds; day crews off shift.`
+        : `Night capacity: ${freeNightSlots} free slot(s). Only on-shift crews with available slots and compatible crew type can be assigned.`;
+
+  return `<div class="panel" id="ownership-panel">
+    <h2>Ownership, crew constraints &amp; workflow · ${esc(c.id)}</h2>
+    ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
+    <dl>
+      <dt>Owner</dt><dd>${esc(c.owner)}</dd>
+      <dt>Status</dt><dd>${spill(c.status)}</dd>
+      <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
+      <dt>Next step</dt><dd>${esc(c.next)}</dd>
+    </dl>
+    ${c.review ? '<div class="banner warn" style="margin:12px 0 0">Review required: manual decision only, nothing is dispatched automatically.</div>' : ""}
+    <div class="btns">
+      ${co ? `<label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select><button type="button" class="btn" ${dis(eligibleCount === 0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>` : ""}
+      ${fld ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>` : ""}
+      ${co ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>` : ""}
+    </div>
+    <p class="note">${esc(constraintNote)}</p>
+  </div>
+  ${fld ? `<div class="panel">
+    <h2>Close case</h2>
+    <div class="btns" style="margin-top:0">
+      <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
+      <input id="rn" placeholder="Resolution note" maxlength="120">
+      <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
+    </div>
+  </div>` : ""}
+  ${R === "NRW analyst" ? `<div class="panel">
+    <h2>Document a false positive</h2>
+    <div class="btns" style="margin-top:0">
+      <select id="fpr" aria-label="False positive reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
+      <button type="button" class="btn" ${dis(0)} data-act="fp" data-id="${esc(c.id)}">Mark false positive</button>
+    </div>
+  </div>` : ""}
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <h2 style="margin:0">Audit history</h2>
+      <a class="btn ghost" style="text-decoration:none" href="/api/cases/${encodeURIComponent(c.id)}/audit" download="${esc(c.id)}_audit.json">Export audit JSON</a>
+    </div>
+    <ul class="log">${[...c.log].reverse().map(l => `<li><time>${esc(l[0])}</time><span><b>${esc(l[1])}</b>: ${esc(l[2])}</span></li>`).join("")}</ul>
+  </div>`;
+}
+
 function caseView(c, d) {
   const rank = d.cases.findIndex(x => x.id === c.id) + 1;
   const alert = state.lang === "en"
     ? `${c.status === "Closed" ? "Case update" : "Suspected loss"} in ${c.area} (${c.id}): ${c.ev[0] || c.pattern}. ${c.caveat}. Confidence ${pct(c.conf)}. Next step: ${c.next}.`
     : c.bn;
   return `<div class="panel">
-    <h2>Rank #${rank} · ${esc(c.id)} · ${esc(c.area)}</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <h2 style="margin:0">Rank #${rank} · ${esc(c.id)} · ${esc(c.area)}</h2>
+      <button type="button" class="btn ghost" data-go="signals" data-id="${esc(c.id)}">Why this rank? (4 AI roles) →</button>
+    </div>
     <p style="margin:0 0 10px;color:var(--mute);font-size:14px">${esc(c.pattern)}</p>
     <p style="margin:0 0 12px">${cpill(c)} ${c.review ? '<span class="pill bad">Review required: no auto-dispatch</span>' : ""} ${c.feed !== "live" ? `<span class="pill warn">Pressure feed ${esc(c.feed)}</span>` : ""} ${c.frozen ? '<span class="pill warn">Rank frozen</span>' : ""}</p>
     <dl>
@@ -611,17 +698,8 @@ function caseView(c, d) {
     </div>
     <p style="margin:0" lang="${state.lang}">${esc(alert)}</p>
   </div>
-  ${weatherCardHtml(c)}
-  <div class="tiles">
-    <button type="button" class="tile" data-go="signals" data-id="${esc(c.id)}">
-      <b>Why this rank</b>
-      <span>4 intelligence roles (score ${c.score}, ML risk ${pct(c.p_leak_ml)}), conflicts &amp; alternatives</span>
-    </button>
-    <button type="button" class="tile" data-go="workflow" data-id="${esc(c.id)}">
-      <b>Ownership and audit</b>
-      <span>Assign, acknowledge, escalate, close, export audit JSON</span>
-    </button>
-  </div>`;
+  ${ownershipSectionHtml(c, d)}
+  ${weatherCardHtml(c)}`;
 }
 
 function signalsView(c, d) {
@@ -632,7 +710,21 @@ function signalsView(c, d) {
   const sg = c.sig
     .map(s => `<div class="sig"><div><b>${esc(s[0])}</b><span class="pill ${esc(s[2])}">${esc(s[3])}</span></div><p>${esc(s[1])}</p></div>`)
     .join("");
-  return `<div class="panel"><h2>Ranking factors · ${esc(c.id)} · fused score ${c.score} (ML leak risk ${pct(c.p_leak_ml)})</h2>${bars}</div>
+  const dmaOpts = d.cases.map((x, i) => `<option value="${esc(x.id)}" ${x.id === c.id ? "selected" : ""}>#${i+1} ${esc(x.id)} · ${esc(x.area)} (score ${x.score})</option>`).join("");
+  return `<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0">Why this rank · Signals &amp; fusion</h2>
+        <span class="note" style="margin:2px 0 0;display:block">Inspect weighted factors, all 4 AI/NLP roles, and fusion guardrails for any DMA</span>
+      </div>
+      <div class="btns" style="margin-top:0">
+        <label for="sig-dma-select" class="sr-only">Inspect DMA</label>
+        <select id="sig-dma-select">${dmaOpts}</select>
+        <button type="button" class="btn ghost" data-go="case" data-id="${esc(c.id)}">Open case &amp; dispatch →</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel"><h2>Ranking factors · ${esc(c.id)} · fused score ${c.score} (ML leak risk ${pct(c.p_leak_ml)})</h2>${bars}</div>
   <div class="panel"><h2>4 Intelligence roles</h2>${sg}</div>
   ${weatherCardHtml(c)}
   <div class="panel">
@@ -640,56 +732,6 @@ function signalsView(c, d) {
     <p style="margin:0 0 8px">${c.review ? "Confidence capped at " + pct(c.conf) + " and routed to human review because signals conflict or sensor data is stale/missing." : "Signals aligned (confidence " + pct(c.conf) + "). Dispatch remains a human decision."}</p>
     <b style="font-size:15px">Alternatives considered</b><br>${c.alt.map(a => "• " + esc(a)).join("<br>")}
     <p class="note">Hard guardrail: no automated billing/valve action and no theft allegations.</p>
-  </div>`;
-}
-
-function workflowView(c, d) {
-  const R = state.role, closed = c.status === "Closed" || c.status === "False positive";
-  const newc = c.owner === "Unassigned", co = R === "Coordinator", fld = R !== "NRW analyst";
-  const ro = Boolean(d.read_only);
-  const dis = x => (ro || closed || x) ? "disabled" : "";
-  const opts = d.crews.map(cr => {
-    const tag = cr.status === "available" ? `available (${cr.max - cr.jobs} slot)` : cr.status;
-    return `<option value="${esc(cr.id + " (" + cr.name + ")")}">${esc(cr.id)} · ${esc(cr.name)} [${esc(tag)}]</option>`;
-  }).join("");
-
-  return `<div class="panel">
-    <h2>Owner and status · ${esc(c.id)}</h2>
-    ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
-    <dl>
-      <dt>Owner</dt><dd>${esc(c.owner)}</dd>
-      <dt>Status</dt><dd>${spill(c.status)}</dd>
-      <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
-      <dt>Next step</dt><dd>${esc(c.next)}</dd>
-    </dl>
-    ${c.review ? '<div class="banner warn" style="margin:12px 0 0">Review required: assignment is a manual choice, nothing is dispatched automatically.</div>' : ""}
-    <div class="btns">
-      ${co ? `<label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select><button type="button" class="btn" ${dis(0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>` : ""}
-      ${fld ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>` : ""}
-      ${co ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>` : ""}
-    </div>
-  </div>
-  ${fld ? `<div class="panel">
-    <h2>Close case</h2>
-    <div class="btns" style="margin-top:0">
-      <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
-      <input id="rn" placeholder="Resolution note" maxlength="120">
-      <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
-    </div>
-  </div>` : ""}
-  ${R === "NRW analyst" ? `<div class="panel">
-    <h2>Document a false positive</h2>
-    <div class="btns" style="margin-top:0">
-      <select id="fpr" aria-label="False positive reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
-      <button type="button" class="btn" ${dis(0)} data-act="fp" data-id="${esc(c.id)}">Mark false positive</button>
-    </div>
-  </div>` : ""}
-  <div class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
-      <h2 style="margin:0">Audit history</h2>
-      <a class="btn ghost" style="text-decoration:none" href="/api/cases/${encodeURIComponent(c.id)}/audit" download="${esc(c.id)}_audit.json">Export audit JSON</a>
-    </div>
-    <ul class="log">${[...c.log].reverse().map(l => `<li><time>${esc(l[0])}</time><span><b>${esc(l[1])}</b>: ${esc(l[2])}</span></li>`).join("")}</ul>
   </div>`;
 }
 
@@ -769,10 +811,9 @@ function render() {
   const errBanner = state.error ? `<div class="banner bad">${esc(state.error)}</div>` : "";
   if (state.view.n === "queue") el.innerHTML = errBanner + queueView(d);
   else if (state.view.n === "map") { el.innerHTML = errBanner + mapView(d); if (state.mapMode === "leaflet") mountLeafletMap(d); }
-  else if (state.view.n === "case") el.innerHTML = errBanner + caseView(c, d);
   else if (state.view.n === "signals") el.innerHTML = errBanner + signalsView(c, d);
   else if (state.view.n === "system") el.innerHTML = errBanner + systemView(d);
-  else el.innerHTML = errBanner + workflowView(c, d);
+  else el.innerHTML = errBanner + caseView(c, d);
 }
 
 document.addEventListener("click", e => {
@@ -790,13 +831,20 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   if (e.target.id === "role-select") { state.role = e.target.value; render(); announce("Role changed to " + state.role); }
   if (e.target.id === "q-filter") { state.filter = e.target.value; render(); }
+  if (e.target.id === "sig-dma-select") { go("signals", e.target.value); }
 });
 
 function syncHash() {
   const h = location.hash.slice(1);
   if (h === "map" || h === "system" || h === "queue") { state.view = { n: h, id: null }; return; }
+  if (h === "signals") { state.view = { n: "signals", id: state.selectedId }; return; }
   const m = h.match(/^(case|signals|workflow)-(.+)$/);
-  if (m) { state.view = { n: m[1], id: "DMA-" + m[2] }; return; }
+  if (m) {
+    const did = "DMA-" + m[2];
+    state.selectedId = did;
+    state.view = { n: m[1] === "workflow" ? "case" : m[1], id: did };
+    return;
+  }
   state.view = { n: "queue", id: null };
 }
 

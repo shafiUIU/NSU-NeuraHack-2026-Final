@@ -117,6 +117,7 @@ class AppRuntime:
             self.metrics.add_log("db_fallback_served", {"scenario": scen, "mode": "cached_read_only"})
 
         crews = base["crews"]
+        crew_jobs: dict[str, list[str]] = {cr["id"]: [] for cr in crews}
         for c in base["cases"]:
             did = c["id"]
             if did in overrides:
@@ -128,19 +129,26 @@ class AppRuntime:
             if did in audits:
                 c["log"] = c["log"] + audits[did]
 
-            # Reflect operator crew assignment against live crew capacity
-            assigned_crew_id = c["owner"].split(" (")[0] if " (" in c["owner"] else None
-            for cr in crews:
-                if cr["id"] == assigned_crew_id:
-                    if c["status"] in {"Closed", "False positive"} and cr["on"] == did:
-                        cr["jobs"] = max(0, cr["jobs"] - 1)
-                        cr["on"] = None
-                        cr["status"] = "available"
-                    elif c["status"] not in {"Closed", "False positive"} and cr["on"] != did:
-                        cr["jobs"] = min(cr["max"], cr["jobs"] + 1)
-                        cr["on"] = did
-                        if cr["jobs"] >= cr["max"]:
-                            cr["status"] = "busy"
+            if c["status"] in {"Closed", "False positive"}:
+                continue
+            assigned_crew_id = c["owner"].split(" (")[0].strip() if " (" in c["owner"] else None
+            if assigned_crew_id and assigned_crew_id in crew_jobs:
+                crew_jobs[assigned_crew_id].append(did)
+            elif did not in overrides:
+                # Retain un-overridden baseline crew linkage (e.g. CREW-N2 on open WO-8831)
+                for cr in crews:
+                    if cr.get("on") == did:
+                        crew_jobs[cr["id"]].append(did)
+
+        for cr in crews:
+            if cr["status"] == "off_shift":
+                cr["jobs"] = 0
+                cr["on"] = None
+                continue
+            active_dids = list(dict.fromkeys(crew_jobs.get(cr["id"], [])))
+            cr["jobs"] = len(active_dids)
+            cr["on"] = ", ".join(active_dids) if active_dids else None
+            cr["status"] = "busy" if cr["jobs"] >= cr["max"] else "available"
 
         if not base.get("degraded_mode"):
             base["cases"].sort(key=lambda x: (x["status"] in {"Closed", "False positive"}, -x["score"], x["id"]))
@@ -344,17 +352,48 @@ def _find_case(state: dict[str, Any], dma_id: str) -> dict[str, Any]:
     return case
 
 
+def _validate_crew_assignment(case: dict[str, Any], crews: list[dict[str, Any]], crew_label: str) -> str | None:
+    """Enforce crew shift, slot-capacity, status, and verify-first guardrails."""
+    if case["status"] in {"Closed", "False positive"}:
+        return f"Status constraint: case {case['id']} is already '{case['status']}' and cannot be reassigned."
+    crew_id = crew_label.split(" (")[0].strip()
+    cr = next((x for x in crews if x["id"] == crew_id), None)
+    if cr is None:
+        return f"Unknown crew '{crew_label}'."
+    if cr["status"] == "off_shift":
+        return f"Shift constraint: {cr['id']} ({cr['name']}) is off shift ({cr['shift']} shift). Select an active night crew."
+    if case["owner"].startswith(f"{cr['id']} (") and case["status"] != "New":
+        return f"Duplicate assignment: {case['id']} is already assigned to {cr['id']}."
+    if cr["jobs"] >= cr["max"]:
+        return f"Capacity constraint: {cr['id']} is at full capacity ({cr['jobs']}/{cr['max']} active on {cr['on'] or 'shift'})."
+    if "billing artifact" in case["pattern"].lower():
+        return f"Policy constraint: field dispatch blocked on billing artifact ({case['id']}); audit billing or mark false positive."
+    if cr["type"] == "excavation_repair" and case["review"]:
+        return f"Verify-first constraint: excavation crew {cr['id']} is blocked while Review Required holds; assign acoustic verification (CREW-N1) first."
+    return None
+
+
+def _db_outage_response() -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": "SQLite database outage simulated", "read_only": True})
+
+
 @app.post("/api/cases/{dma_id}/assign")
 def assign_case(dma_id: str, req: AssignReq) -> JSONResponse:
     assert runtime is not None
+    if runtime.store.simulated_down:
+        return _db_outage_response()
     state = runtime.merged_state()
     case = _find_case(state, dma_id)
+    err = _validate_crew_assignment(case, state["crews"], req.crew)
+    if err is not None:
+        status_code = 400 if err.startswith("Unknown crew") else 409
+        return JSONResponse(status_code=status_code, content={"detail": err})
     try:
         runtime.store.apply_transition(
             state["scenario"], dma_id, req.crew, "Assigned", req.actor, f"Assigned to {req.crew}"
         )
-    except DatabaseUnavailableError as exc:
-        return JSONResponse(status_code=503, content={"detail": str(exc), "read_only": True})
+    except DatabaseUnavailableError:
+        return _db_outage_response()
     runtime.metrics.case_transitions_total += 1
     runtime.metrics.add_log("case_assigned", {"dma_id": dma_id, "actor": req.actor, "crew": req.crew})
     return JSONResponse(content=runtime.merged_state())
@@ -363,12 +402,18 @@ def assign_case(dma_id: str, req: AssignReq) -> JSONResponse:
 @app.post("/api/cases/{dma_id}/ack")
 def ack_case(dma_id: str, req: ActorReq) -> JSONResponse:
     assert runtime is not None
+    if runtime.store.simulated_down:
+        return _db_outage_response()
     state = runtime.merged_state()
     case = _find_case(state, dma_id)
+    if case["status"] in {"Closed", "False positive"}:
+        return JSONResponse(status_code=409, content={"detail": f"Case {dma_id} is already '{case['status']}'."})
+    if case["owner"] == "Unassigned":
+        return JSONResponse(status_code=409, content={"detail": f"Assignment constraint: assign a crew to {dma_id} before acknowledging."})
     try:
         runtime.store.apply_transition(state["scenario"], dma_id, case["owner"], "Acknowledged", req.actor, "Acknowledged")
-    except DatabaseUnavailableError as exc:
-        return JSONResponse(status_code=503, content={"detail": str(exc), "read_only": True})
+    except DatabaseUnavailableError:
+        return _db_outage_response()
     runtime.metrics.case_transitions_total += 1
     runtime.metrics.add_log("case_acknowledged", {"dma_id": dma_id, "actor": req.actor})
     return JSONResponse(content=runtime.merged_state())
@@ -377,14 +422,20 @@ def ack_case(dma_id: str, req: ActorReq) -> JSONResponse:
 @app.post("/api/cases/{dma_id}/escalate")
 def escalate_case(dma_id: str, req: ActorReq) -> JSONResponse:
     assert runtime is not None
+    if runtime.store.simulated_down:
+        return _db_outage_response()
     state = runtime.merged_state()
     case = _find_case(state, dma_id)
+    if case["status"] in {"Closed", "False positive"}:
+        return JSONResponse(status_code=409, content={"detail": f"Case {dma_id} is already '{case['status']}'."})
+    if case["owner"] == "Unassigned":
+        return JSONResponse(status_code=409, content={"detail": f"Assignment constraint: assign a crew to {dma_id} before escalating."})
     try:
         runtime.store.apply_transition(
             state["scenario"], dma_id, case["owner"], "Escalated", req.actor, "Escalated to NRW manager"
         )
-    except DatabaseUnavailableError as exc:
-        return JSONResponse(status_code=503, content={"detail": str(exc), "read_only": True})
+    except DatabaseUnavailableError:
+        return _db_outage_response()
     runtime.metrics.case_transitions_total += 1
     runtime.metrics.add_log("case_escalated", {"dma_id": dma_id, "actor": req.actor})
     return JSONResponse(content=runtime.merged_state())
@@ -393,8 +444,14 @@ def escalate_case(dma_id: str, req: ActorReq) -> JSONResponse:
 @app.post("/api/cases/{dma_id}/close")
 def close_case(dma_id: str, req: CloseReq) -> JSONResponse:
     assert runtime is not None
+    if runtime.store.simulated_down:
+        return _db_outage_response()
     state = runtime.merged_state()
     case = _find_case(state, dma_id)
+    if case["status"] in {"Closed", "False positive"}:
+        return JSONResponse(status_code=409, content={"detail": f"Case {dma_id} is already '{case['status']}'."})
+    if case["owner"] == "Unassigned":
+        return JSONResponse(status_code=409, content={"detail": f"Assignment constraint: assign a crew to {dma_id} before closing."})
     clean_notes = _redact(req.notes.strip())
     msg = f"Closed · {req.resolution_code}" + (f" · {clean_notes}" if clean_notes else "")
     try:
@@ -402,8 +459,8 @@ def close_case(dma_id: str, req: CloseReq) -> JSONResponse:
             state["scenario"], dma_id, case["owner"], "Closed", req.actor, msg,
             resolution_code=req.resolution_code, notes=clean_notes
         )
-    except DatabaseUnavailableError as exc:
-        return JSONResponse(status_code=503, content={"detail": str(exc), "read_only": True})
+    except DatabaseUnavailableError:
+        return _db_outage_response()
     runtime.metrics.case_transitions_total += 1
     runtime.metrics.add_log("case_closed", {"dma_id": dma_id, "resolution_code": req.resolution_code})
     return JSONResponse(content=runtime.merged_state())
@@ -412,15 +469,19 @@ def close_case(dma_id: str, req: CloseReq) -> JSONResponse:
 @app.post("/api/cases/{dma_id}/fp")
 def mark_false_positive(dma_id: str, req: FalsePositiveReq) -> JSONResponse:
     assert runtime is not None
+    if runtime.store.simulated_down:
+        return _db_outage_response()
     state = runtime.merged_state()
     case = _find_case(state, dma_id)
+    if case["status"] in {"Closed", "False positive"}:
+        return JSONResponse(status_code=409, content={"detail": f"Case {dma_id} is already '{case['status']}'."})
     try:
         runtime.store.apply_transition(
             state["scenario"], dma_id, case["owner"], "False positive", req.actor, f"Marked false positive · {req.reason}",
             resolution_code="false_positive", notes=req.reason
         )
-    except DatabaseUnavailableError as exc:
-        return JSONResponse(status_code=503, content={"detail": str(exc), "read_only": True})
+    except DatabaseUnavailableError:
+        return _db_outage_response()
     runtime.metrics.case_transitions_total += 1
     runtime.metrics.add_log("case_false_positive", {"dma_id": dma_id, "reason": req.reason})
     return JSONResponse(content=runtime.merged_state())

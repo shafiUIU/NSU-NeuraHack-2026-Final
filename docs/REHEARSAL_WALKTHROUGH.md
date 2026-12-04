@@ -58,7 +58,7 @@ Clicking any zone opens a structured **Case Briefing** modeled on how real utili
 
 ### Feature 4: "Why This Rank?" — The 4 Specialists & The Referee (`Signals and fusion`)
 
-When a judge asks *"How do I know this isn't random numbers or one fragile score?"*, click **`Why this rank`**:
+When a judge asks *"How do I know this isn't random numbers or one fragile score?"*, click **`Why this rank`** right in the top navigation bar (or **`Why this rank? (4 AI roles) →`** in the Case header). An embedded DMA switcher lets you compare any of the 8 DMAs right on that screen:
 1. **5 Visual Score Bars:** Shows exact contribution weights: **Night-flow uplift (30%)**, **Citizen reports (20%)**, **Critical sites nearby (20%)**, **Work-order age (15%)**, and **SLA pressure (15%)**.
 2. **The 4 Independent AI / Analytics Roles:**
    - **Temporal anomaly (Water-Meter Historian):** Compares tonight's overnight flow against each zone's own past 14 days, watches for slow creeping leaks, and spots billing-batch spikes where customers' meters jumped without extra water entering the pipe.
@@ -80,11 +80,12 @@ The top bar lets you replay 5 crisis scenarios live from the official `Data_Pack
 
 ---
 
-### Feature 6: Human-Owned Workflow, Audit Export & Ethical Guardrails (`Ownership and audit`)
+### Feature 6: Human-Owned Workflow, Crew Constraints & Audit (`Case` — Below Operator Alert)
 
 Automation **never** closes valves, adjusts customer bills, or dispatches trucks on its own:
-- Inside **Ownership and audit**, humans explicitly walk a case through **`Assign → Acknowledge → Escalate / Close case / Mark false positive`**.
-- Every click writes a permanent entry (time, role, action, resolution code, and notes) into the database, updates live crew availability (`CREW-N1` job count rises/frees), and can be downloaded with one click via **`Export audit JSON`** (`{dma_id}_audit.json`).
+- Right below **Operator alert** inside every Case sits **Ownership, crew constraints & workflow**: humans explicitly walk a case through **`Assign → Acknowledge → Escalate / Close case / Mark false positive`**.
+- **Real Operational Crew Constraints:** Off-shift day crews (`CREW-D1/D2/D3`), full-capacity crews (`CREW-N2` at `1/1`, or `CREW-N1` at `2/2`), billing artifacts (`Scenario A`), and heavy excavation on verify-first cases (`Scenario B`/`C`) are explicitly guarded in both the dropdown and API (`HTTP 409`). When a case is reassigned or closed, crew slots free up immediately.
+- Every click writes a permanent entry (time, role, action, resolution code, and notes) into SQLite and exports cleanly via **`Export audit JSON`** (`{dma_id}_audit.json`).
 - **Safety & Fairness Boundaries:** The platform *never* claims or "proves" water theft; work orders labeled `illegal_connection_review` are explicitly surfaced as *"Review category only (not theft proof)"*. Citizens' phone numbers, emails, and raw complaint messages are automatically scrubbed out of logs.
 
 ---
@@ -312,14 +313,14 @@ Evaluated per DMA in exact priority order (`POLICY_VERSION = "fusion-policy v1.0
 | `POST /api/ingest/csv`, `/api/ingest/csv_text` | Validates uploaded CSV against Draft 2020-12 (`dma_metrics`, `citizen_reports`, `work_orders`, `pressure_events`), updates metrics counters, logs redacted counts, refreshes cache. |
 | `POST /api/ingest/json` | Validates & applies `pressure_feed_status` or `work_order_update` JSON payloads. |
 | `POST /api/resilience` | Toggles `model_down`, `role_down`, and/or `db_down` live. |
-| `POST /api/cases/{dma_id}/assign\|ack\|escalate\|close\|fp` | Persists human workflow transitions to SQLite (notes sanitized via `_redact()`); returns `503` if `db_down`. |
+| `POST /api/cases/{dma_id}/assign\|ack\|escalate\|close\|fp` | Persists human transitions to SQLite (notes sanitized via `_redact()`). Enforces `503` on `db_down` and `409` on constraint violations (`off_shift`, `jobs >= max`, `billing artifact`, `excavation_repair` under `review_required`, `closed/fp` lock, or `Unassigned` ack/close). |
 | `GET /api/cases/{dma_id}/audit` | Returns full downloadable JSON audit package with `model_version`, `policy_version`, `confidence`, `review_required`, and `audit_log`. |
 
 ---
 
 ## 8. Operator UI Implementation ([`Sosta WASA by ResooL.html`](../Sosta%20WASA%20by%20ResooL.html))
 
-- **Zero-build standalone SPA** (`753`+ lines, hash-routed `#queue`, `#map`, `#system`, `#case-{code}`, `#signals-{code}`, `#workflow-{code}`) with inline SVG favicon preventing `/favicon.ico` 404 logs and Google Fonts (`IBM Plex Sans` + `Hind Siliguri`).
+- **Unified SPA Flow & Top-Nav Promotion:** Standalone SPA (`#queue`, `#map`, `#signals-{code}`, `#case-{code}`, `#system`; legacy `#workflow-{code}` hashes redirect cleanly into `#case-{code}`), inline SVG favicon, and `IBM Plex Sans` + `Hind Siliguri`. **`Case` view** flows cleanly top-to-bottom: Case Brief → Operator Alert (EN/বাংলা) → **Ownership, Crew Constraints & Workflow** → Audit History (`Export audit JSON`) → Weather Card. **`Why this rank`** sits directly in the top nav (`.ctl-nav`) with `#sig-dma-select` to inspect all 8 DMAs' factor bars, 4 AI roles, and Fusion policy.
 - **Role-Aware Controls:** `#role-select` dynamically toggles contextual banners, Queue row hints (`Next step:` for Crew lead, `Caveat / check:` for NRW analyst), and gates buttons (`Coordinator`: Assign/Ack/Escalate/Close; `Crew lead`: Ack/Close; `NRW analyst`: Mark false positive).
 - **Dual-Mode Map:**
   - `Leaflet 1.9.4 + OpenStreetMap` renders `8/8` GeoJSON polygons, `37` amber critical sites, `report_points` (purple circles with landmark/cluster popups and **no raw text exposed**), and clickable DMA status markers (`Open case` button).
@@ -334,7 +335,7 @@ Evaluated per DMA in exact priority order (`POLICY_VERSION = "fusion-policy v1.0
 1. **Automated Suite ([`tests/run_tests.py`](../tests/run_tests.py)) — 16 Passed, 0 Failed:**
    - **Ingest (4 tests, [`test_ingest.py`](../tests/test_ingest.py)):** starter sample validation, `6/6` rejection on `invalid_ingest.csv`, phone/email/text PII redaction, `"null"` assignee normalization + `WO-8831` Scenario E owner preservation.
    - **Roles & Scenarios (9 tests, [`test_roles_and_scenarios.py`](../tests/test_roles_and_scenarios.py)):** zero `ground_truth_tag`/`target_*` leakage in feature lists, Scenarios A–E assertions, `model_down`/`role_down` fallbacks, `holdout_injection` (`DMA-BRD-005 > DMA-UTT-011`), and `test_weather_and_rainfall_context_exposed` verifying `0.0 mm` day/7-day Open-Meteo weather exposure in Scenario B.
-   - **API Integration (3 tests, [`test_api.py`](../tests/test_api.py)):** `/health`, `/api/state`, Scenarios B (`>=10` `report_points`, no raw text) & C (`/api/ingest/json` + replay), live CSV `invalid_ingest` upload (`accepted=0, rejected=6`), `assign → audit → db_down (503) → restore → /metrics`.
+   - **API Integration (3 tests, [`test_api.py`](../tests/test_api.py)):** `/health`, `/api/state`, Scenarios B & C, live CSV `invalid_ingest` upload, `assign → audit → db_down (503) → restore`, multi-slot crew capacity freeing `CREW-N2`, `409` blocking `CREW-D1` (`off_shift`), `409` exceeding `CREW-N1` (`2/2`), and `409` blocking `CREW-N2` excavation on Scenario **B**.
 2. **Concurrent HTTP Load Test ([`load_test/run_load_test.py`](../load_test/run_load_test.py) → [`docs/LOAD_TEST.md`](LOAD_TEST.md)):**
    - `GET /api/state` (`200` reqs, conc `20`): **`456.6 RPS`**, `p50=41.32 ms`, `p95=53.69 ms`, `max=68.65 ms`, **`0%` errors**.
    - `GET /health` (`100` reqs, conc `20`): **`524.1 RPS`**, `p50=27.78 ms`, `p95=85.78 ms`, **`0%` errors**.
