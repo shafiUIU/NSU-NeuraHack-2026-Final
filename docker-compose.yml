@@ -1,0 +1,17 @@
+services:
+  waterloss-command:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      WATERLOSS_PREFER_GPU: "0"
+      WATERLOSS_DB_PATH: "/app/data/app_state.sqlite"
+    volumes:
+      - ./Data_Pack:/app/Data_Pack:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

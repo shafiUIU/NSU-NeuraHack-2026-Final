@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "tests") not in sys.path:
     sys.path.insert(0, str(ROOT / "tests"))
 
+import test_api  # noqa: E402
 import test_ingest  # noqa: E402
 import test_roles_and_scenarios  # noqa: E402
 
@@ -19,7 +20,7 @@ import test_roles_and_scenarios  # noqa: E402
 def main() -> int:
     passed = 0
     failed = 0
-    for mod in (test_ingest, test_roles_and_scenarios):
+    for mod in (test_ingest, test_roles_and_scenarios, test_api):
         for attr in sorted(dir(mod)):
             if not attr.startswith("test_"):
                 continue

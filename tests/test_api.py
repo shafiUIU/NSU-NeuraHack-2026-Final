@@ -1,0 +1,90 @@
+"""End-to-end API tests covering Scenarios B/C, invalid CSV upload rejection, case persistence, and DB outage fallback."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+import os
+
+# Isolate test SQLite DB cleanly in temporary storage
+_TMP_DB = Path(tempfile.gettempdir()) / "waterloss_test_api.sqlite"
+if _TMP_DB.exists():
+    _TMP_DB.unlink()
+os.environ["WATERLOSS_DB_PATH"] = str(_TMP_DB)
+
+from backend.app.main import app  # noqa: E402
+
+
+def test_api_health_state_and_scenarios() -> None:
+    with TestClient(app) as client:
+        h = client.get("/health")
+        assert h.status_code == 200
+        assert h.json()["engine_loaded"] is True
+
+        st = client.get("/api/state").json()
+        assert len(st["cases"]) == 8
+        assert len(st["boundaries"]["features"]) == 8
+        assert len(st["rejected_ingest"]) == 6
+
+        sb = client.post("/api/scenarios/B/replay")
+        assert sb.status_code == 200
+        dhn = next(c for c in sb.json()["cases"] if c["id"] == "DMA-DHN-003")
+        assert "verify-first" in dhn["pattern"].lower()
+        assert dhn["review"] is True
+
+        sc = client.post("/api/scenarios/C/replay")
+        assert sc.status_code == 200
+        assert sc.json()["degraded_mode"] is True
+
+
+def test_api_live_csv_upload_rejects_invalid_ingest() -> None:
+    bad_path = REPO_ROOT / "Data_Pack" / "samples" / "invalid_ingest.csv"
+    with TestClient(app) as client:
+        with bad_path.open("rb") as f:
+            resp = client.post(
+                "/api/ingest/csv",
+                files={"file": ("invalid_ingest.csv", f, "text/csv")},
+                data={"entity_name": "dma_metrics"},
+            )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["ingest"]["accepted"] == 0
+        assert body["ingest"]["rejected"] == 6
+
+
+def test_api_case_workflow_and_db_outage_fallback() -> None:
+    with TestClient(app) as client:
+        client.post("/api/scenarios/base/replay")
+        r1 = client.post("/api/cases/DMA-GUL-014/assign", json={"crew": "CREW-N1 (Night Acoustic Crew 1)", "actor": "Coordinator"})
+        assert r1.status_code == 200
+        gul = next(c for c in r1.json()["cases"] if c["id"] == "DMA-GUL-014")
+        assert gul["status"] == "Assigned"
+        assert gul["owner"] == "CREW-N1 (Night Acoustic Crew 1)"
+
+        # Export audit JSON
+        aud = client.get("/api/cases/DMA-GUL-014/audit")
+        assert aud.status_code == 200
+        assert any("Assigned to CREW-N1" in x["action"] for x in aud.json()["audit_log"])
+
+        # Simulate SQLite DB down -> /api/state serves cached read-only 200; mutations fail safely 503
+        res_on = client.post("/api/resilience", json={"db_down": True})
+        assert res_on.status_code == 200
+        assert res_on.json()["db_degraded"] is True
+        assert res_on.json()["read_only"] is True
+
+        blocked = client.post("/api/cases/DMA-GUL-014/ack", json={"actor": "Crew lead"})
+        assert blocked.status_code == 503
+
+        # Restore DB & verify metrics
+        client.post("/api/resilience", json={"db_down": False})
+        m = client.get("/metrics")
+        assert m.status_code == 200
+        assert m.json()["requests_total"] >= 4

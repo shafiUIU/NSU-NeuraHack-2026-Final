@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Water Loss Command</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{
   --bg:#f9f8f5;--card:#fff;--ink:#1c2528;--mute:#667276;--line:#e6e4de;
@@ -16,7 +17,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans','Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-.wrap{max-width:900px;margin:0 auto;padding:20px 16px 64px}
+.wrap{max-width:940px;margin:0 auto;padding:20px 16px 64px}
 header{display:flex;flex-direction:column;gap:12px;margin-bottom:4px}
 h1{font-size:26px;margin:0;font-weight:600;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:14px;margin:2px 0 0}
@@ -31,6 +32,7 @@ button:focus-visible,.row:focus-visible,.tile:focus-visible,a:focus-visible,sele
 .crumbs button{background:none;border:0;padding:0;font:inherit;color:var(--acc);cursor:pointer;text-decoration:underline}
 .banner{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;border:1px solid var(--line);border-left-width:4px;background:var(--card);color:var(--ink)}
 .banner.warn{background:var(--warnbg);border-color:#ecdcb4;border-left-color:var(--warn)}
+.banner.bad{background:var(--badbg);border-color:#e5b9b4;border-left-color:var(--bad)}
 .banner.info{background:var(--accbg);border-color:#cfe1e5;border-left-color:var(--acc)}
 .row{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(28,37,40,.05);transition:border-color .15s,box-shadow .15s}
 .row:hover,.tile:hover{border-color:#b7ced3;box-shadow:0 3px 10px rgba(28,37,40,.08)}
@@ -46,7 +48,7 @@ button:focus-visible,.row:focus-visible,.tile:focus-visible,a:focus-visible,sele
 .right{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,37,40,.05)}
 .panel h2{font-size:16px;font-weight:600;margin:0 0 12px}
-dl{margin:0;display:grid;grid-template-columns:125px 1fr;gap:8px 14px;font-size:15px}
+dl{margin:0;display:grid;grid-template-columns:135px 1fr;gap:8px 14px;font-size:15px}
 dt{color:var(--mute);font-weight:500}
 dd{margin:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -68,9 +70,9 @@ dd{margin:0}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 select,input{font:inherit;font-size:14px;min-height:36px;line-height:1.25;padding:6px 10px;border-radius:8px;border:1px solid #d9d7d0;background:#fff;color:var(--ink)}
 select{appearance:none;-webkit-appearance:none;padding:6px 36px 6px 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23667276' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
-input{min-width:200px}
+input[type=text],input:not([type]){min-width:200px}
 .log{list-style:none;margin:0;padding:0;font-size:14px}
-.log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:86px 1fr;gap:10px}
+.log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:92px 1fr;gap:10px}
 .log li:first-child{border-top:0}
 .log time{color:var(--mute);font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -78,7 +80,8 @@ input{min-width:200px}
 .lang button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);padding:3px 10px;border-radius:99px;cursor:pointer}
 .lang button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
 .qbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.map-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+.map-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;align-items:start}
+.map-canvas{width:100%;height:390px;border-radius:10px;border:1px solid var(--line);background:#f4f3ee;z-index:1}
 .map-svg{width:100%;height:auto;display:block;border-radius:10px;background:#f4f3ee;border:1px solid var(--line)}
 .map-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .map-list button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -87,7 +90,11 @@ input{min-width:200px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media (max-width:700px){.map-grid{grid-template-columns:1fr}}
+.kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.kv-box{background:#f5f4ef;border-radius:8px;padding:10px 12px}
+.kv-box b{display:block;font-size:18px;color:var(--ink)}
+.kv-box span{font-size:12px;color:var(--mute)}
+@media (max-width:740px){.map-grid{grid-template-columns:1fr}}
 @media (max-width:520px){dl{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 40px}.row{grid-template-columns:32px 1fr}.right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}.ctl-nav{margin-left:0}}
 </style>
 </head>
@@ -96,7 +103,7 @@ input{min-width:200px}
   <header>
     <div>
       <h1>Water Loss Command</h1>
-      <p class="sub">NRW &amp; leak prioritization · multi-signal fusion · human-owned dispatch</p>
+      <p class="sub">NRW &amp; leak prioritization · 4 intelligence roles + fusion · human-owned dispatch</p>
     </div>
     <div class="seg" id="scen" role="group" aria-label="Scenario replay"></div>
   </header>
@@ -117,503 +124,358 @@ input{min-width:200px}
   <main id="view"></main>
   <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const SCEN={
-  base:"Live baseline",
-  A:"A · Billing spike",
-  B:"B · Report flood",
-  C:"C · Stale pressure",
-  D:"D · Heat + leak",
-  E:"E · Case closure"
+const SCEN = {
+  base: "Live baseline",
+  A: "A · Billing spike",
+  B: "B · Report flood",
+  C: "C · Stale pressure",
+  D: "D · Heat + leak",
+  E: "E · Case closure"
 };
-const W={night:.30,reports:.20,wo:.15,critical:.20,sla:.15};
-const FL={
-  night:"Night-flow uplift",
-  reports:"Citizen reports",
-  wo:"Work-order age",
-  critical:"Critical sites nearby",
-  sla:"SLA pressure"
-};
-
-/* Official Data_Pack/samples/dma_master.csv + dma_boundaries.geojson + critical_sites.csv */
-const GEO_POLYS={
-  "DMA-GUL-014":[[90.366,23.754],[90.371,23.754],[90.371,23.759],[90.366,23.759]],
-  "DMA-MDP-007":[[90.366,23.805],[90.371,23.805],[90.371,23.810],[90.366,23.810]]
-};
-const CRITICAL_SITES=[
-  {id:"SITE-001",name:"Mohammadpur Community Clinic",type:"clinic",dma:"DMA-GUL-014",lat:23.7551,lon:90.3695},
-  {id:"SITE-002",name:"Beribadh Govt Primary School",type:"school",dma:"DMA-GUL-014",lat:23.7578,lon:90.3672},
-  {id:"SITE-003",name:"Dhanmondi Diagnostic Center",type:"clinic",dma:"DMA-DHN-003",lat:23.7450,lon:90.3810},
-  {id:"SITE-004",name:"Mirpur-10 High School",type:"school",dma:"DMA-MDP-007",lat:23.8075,lon:90.3675},
-  {id:"SITE-005",name:"Jatrabari General Hospital",type:"hospital",dma:"DMA-JTR-002",lat:23.7110,lon:90.4420}
-];
-
-/* Official Data_Pack/samples/crews.csv (evening shift 2025-12-01) */
-const BASE_CREWS=[
-  {id:"CREW-N1",name:"Night Acoustic Crew 1",type:"acoustic_survey",role:"crew_lead_night",shift:"night",status:"available",max:2,jobs:0},
-  {id:"CREW-N2",name:"Night Repair Crew 1",type:"excavation_repair",role:"crew_lead_night",shift:"night",status:"busy",max:1,jobs:1,on:"DMA-GUL-014"},
-  {id:"CREW-D1",name:"Day Acoustic Crew 1",type:"acoustic_survey",role:"crew_lead_day",shift:"day",status:"off_shift",max:2,jobs:0},
-  {id:"CREW-D2",name:"Mirpur Pressure Survey Team",type:"pressure_survey",role:"zone_engineer_mirpur",shift:"day",status:"off_shift",max:2,jobs:0},
-  {id:"CREW-D3",name:"Meter Audit Team",type:"meter_audit",role:"meter_audit_team",shift:"day",status:"off_shift",max:3,jobs:0}
-];
-
-/* Official Data_Pack/samples/invalid_ingest.csv */
-const INVALID_INGEST=[
-  ["Row 2","DMA-GUL-014 · metered_consumption_kl = -50.0 (negative consumption rejected)"],
-  ["Row 3","DMA-GUL-014 · ts = \"not-a-timestamp\" (invalid ISO-8601 UTC timestamp)"],
-  ["Row 4","DMA-XXX-999 · dma_id absent from dma_master.csv"],
-  ["Row 5","DMA-DHN-003 · data_quality_flags = \"unknown_flag\" (not in schema enum)"],
-  ["Row 6","DMA-MDP-007 · metered_consumption_kl = \"abc\" (non-numeric value)"],
-  ["Row 7","(blank) · missing required dma_id"]
-];
-
-/* All 8 DMAs from Data_Pack/samples/dma_master.csv */
-const BASE=[
-  {id:"DMA-GUL-014",area:"Mohammadpur Beribadh",zone:"GUL",lat:23.7563,lon:90.3689,pop:42000,km:18.2,
-   wo:"WO-8831",pattern:"Night-flow uplift + report cluster",
-   f:{night:86,reports:72,wo:78,critical:90,sla:82},conf:.74,feed:"live",
-   ev:["Night flow rose 18.2 → 21.5 kL/h (+18% vs baseline; extended history)","Apparent loss widened from 35 to 72 kL/day (inflow 778 vs metered 706)","3 reports near Beribadh (RPT-1001..1003, 2 distinct after dedup)","WO-8831 open 13 days · 36h SLA remaining · clinic & school inside DMA"],
-   impact:"Suspected physical loss ~42–72 kL/day; clinic & primary school nearby",
-   next:"Acoustic crew (CREW-N1): verify before excavation",
-   caveat:"Pressure event PE-4401 active (142 kPa, medium); verify before digging",
-   sig:[["Temporal anomaly","Night flow +18% over 4-day & extended baseline (CUSUM alarm)","ok","agrees"],
-        ["Hydraulic stress","PE-4401 active (142 kPa); WO-8831 open 13 days","ok","agrees"],
-        ["Citizen reports","RPT-1001..1003 mapped via Beribadh gazetteer (1 dup removed)","ok","agrees"],
-        ["Impact ranker","High: Mohammadpur Community Clinic + Beribadh Primary School","ok","agrees"]],
-   alt:["Billing artifact: rejected, inflow rose alongside positive apparent loss","Demand surge: unlikely, overnight minimum flow climbed steadily","DMA boundary issue: plausible, acoustic sweep will confirm"],
-   bn:"DMA-GUL-014 (মোহাম্মদপুর বেড়িবাঁধ) এলাকায় রাতের পানির প্রবাহ স্বাভাবিকের চেয়ে ১৮% বেশি এবং বেড়িবাঁধ ঘিরে অভিযোগ এসেছে। কাছেই ক্লিনিক ও প্রাথমিক বিদ্যালয় রয়েছে। পরবর্তী নিরাপদ পদক্ষেপ: খননের আগে অ্যাকুস্টিক যন্ত্র দিয়ে যাচাই করা।",
-   owner:"CREW-N2 (Night Repair Crew 1)",status:"Acknowledged",
-   log:[["08:00","System","WO-8831 & metrics ingested from Data_Pack"],["09:15","Coordinator","Assigned to CREW-N2 (Night Repair Crew 1)"],["09:31","CREW-N2","Acknowledged, holding for acoustic verification"]]},
-
-  {id:"DMA-MDP-007",area:"Mirpur-10 Block A",zone:"MDP",lat:23.8066,lon:90.3683,pop:55000,km:22.0,
-   wo:"WO-9012",pattern:"Post-surge night-flow jump + high pressure drop",
-   f:{night:92,reports:42,wo:55,critical:70,sla:60},conf:.78,feed:"live",
-   ev:["Night flow jumped 15.0 → 23.4 kL/h (+56%); inflow 715 vs metered 555 kL/day","Apparent loss widened to 160 kL/day after 2025-11-29 heat demand surge","PE-4402 high-severity pressure drop (128 kPa)","WO-9012 assigned to zone_engineer_mirpur (72h SLA remaining); RPT-1010 (Banglish)"],
-   impact:"High suspected loss (~160 kL/day); Mirpur-10 High School inside DMA",
-   next:"Coordinate acoustic & pressure survey with Mirpur zone engineer",
-   caveat:"Mirpur-10 zone engineer (CREW-D2) is off shift tonight; use night crew if urgent",
-   sig:[["Temporal anomaly","Sharp night-flow & apparent-loss step change on Nov 30–Dec 01","ok","agrees"],
-        ["Hydraulic stress","PE-4402 high severity (128 kPa); WO-9012 open 6 days","ok","agrees"],
-        ["Citizen reports","RPT-1010 (Banglish labelled 'en': 'Mirpur 10 e shower e pani kom')","warn","partial"],
-        ["Impact ranker","High loss volume + school nearby; off-shift zone crew constraint","ok","agrees"]],
-   alt:["Pure heat demand: rejected, night flow jumped +56% after Nov 29 surge","Billing artifact: rejected, inflow jumped sharply while metered stayed ~555"],
-   bn:"DMA-MDP-007 (মিরপুর-১০ ব্লক এ) এলাকায় রাতের প্রবাহ ৫৬% বেড়েছে এবং চাপ কমে যাওয়ার (PE-4402) তথ্য মিলেছে। কাছেই মিরপুর-১০ উচ্চ বিদ্যালয় রয়েছে। পরবর্তী পদক্ষেপ: অ্যাকুস্টিক ও চাপ যাচাই দল পাঠানো।",
-   owner:"zone_engineer_mirpur (CREW-D2)",status:"Assigned",
-   log:[["08:10","System","Case opened from night-flow step change + PE-4402"],["10:00","System","Linked existing WO-9012 (zone_engineer_mirpur)"]]},
-
-  {id:"DMA-JTR-002",area:"Jatrabari Kadamtali",zone:"JTR",lat:23.7102,lon:90.4431,pop:47000,km:19.6,
-   wo:"WO-9155",pattern:"Open leak work order near hospital",
-   f:{night:38,reports:15,wo:62,critical:92,sla:68},conf:.66,feed:"live",
-   ev:["WO-9155 open (suspected_leak, medium, 48h SLA remaining, assignee_role: null)","Inflow 460 vs metered 445 kL/day (apparent loss 15 kL); night flow 14.1 kL/h","Jatrabari General Hospital (SITE-005) inside DMA"],
-   impact:"Moderate current loss; high critical-site sensitivity (general hospital)",
-   next:"Keep on night watchlist; assign acoustic check if CREW-N1 has second slot",
-   caveat:"Single-day starter metrics only; extended baseline marked generated",
-   sig:[["Temporal anomaly","Single-day baseline nominal (14.1 kL/h, +15 kL apparent loss)","warn","partial"],
-        ["Hydraulic stress","WO-9155 open 48h SLA, assignee_role null","ok","agrees"],
-        ["Citizen reports","No active complaint cluster","ok","agrees"],
-        ["Impact ranker","Hospital proximity (SITE-005) elevates priority","ok","agrees"]],
-   alt:["Immediate excavation: rejected, night flow & apparent loss do not yet show surge"],
-   bn:"DMA-JTR-002 (যাত্রাবাড়ী কদমতলী) এলাকায় WO-9155 কাজের আদেশ খোলা আছে এবং কাছেই যাত্রাবাড়ী জেনারেল হাসপাতাল অবস্থিত। অ্যাকুস্টিক যাচাইয়ের জন্য তালিকায় রাখা হয়েছে।",
-   owner:"Unassigned",status:"New",
-   log:[["08:20","System","Ingested WO-9155 (null assignee_role normalized to Unassigned)"]]},
-
-  {id:"DMA-DHN-003",area:"Dhanmondi Rd 27 West",zone:"DHN",lat:23.7461,lon:90.3824,pop:31000,km:12.4,
-   wo:"WO-9100",pattern:"Prior billing batch cleared · backlog audit open",
-   f:{night:22,reports:30,wo:45,critical:75,sla:35},conf:.79,feed:"live",
-   ev:["2025-11-30 billing_batch artifact (apparent loss -129.3 kL) returned to ok on Dec 01","Night flow steady at 12.4 kL/h; inflow 392 vs metered 382.5 kL","WO-9100 open (meter_audit, 120h SLA, assignee_role: null); PE-4403 low (155 kPa)"],
-   impact:"Low physical loss; Dhanmondi Diagnostic Center nearby",
-   next:"Route WO-9100 to Day Meter Audit Team (CREW-D3)",
-   caveat:"Single historical Banglish report RPT-1020 on Nov 28",
-   sig:[["Temporal anomaly","Nominal on Dec 01 after Nov 30 billing_batch artifact cleared","ok","agrees"],
-        ["Hydraulic stress","PE-4403 low severity; WO-9100 meter audit","ok","agrees"],
-        ["Citizen reports","1 older report (RPT-1020, Nov 28)","ok","agrees"],
-        ["Impact ranker","Low urgency; clinic nearby","ok","agrees"]],
-   alt:["Physical leak: unlikely in baseline, night flow flat at 12.3–12.5 kL/h"],
-   bn:"DMA-DHN-003 (ধানমন্ডি রোড ২৭ পশ্চিম) এলাকায় রাতের প্রবাহ স্থিতিশীল (১২.৪ kL/h) এবং আগের বিলিং অসঙ্গতি স্বাভাবিক হয়েছে। মিটার নিরীক্ষা দল যাচাই করতে পারে।",
-   owner:"Unassigned",status:"New",
-   log:[["08:25","System","Flagged Nov 30 row as billing_batch artifact; Dec 01 nominal"]]},
-
-  {id:"DMA-BRD-005",area:"Johnson Road",zone:"BRD",lat:23.7240,lon:90.4112,pop:29000,km:11.0,
-   wo:null,pattern:"Nominal baseline",
-   f:{night:18,reports:0,wo:0,critical:10,sla:10},conf:.84,feed:"live",
-   ev:["Night flow 8.5 kL/h; inflow 400 vs metered 378 kL/day (ok)","No open work orders or pressure alerts"],
-   impact:"Nominal apparent loss (22 kL/day)",
-   next:"No action needed; continue routine monitoring",
-   caveat:"Single-day starter observation; extended baseline marked generated",
-   sig:[["Temporal anomaly","Within baseline (8.5 kL/h)","ok","agrees"],
-        ["Hydraulic stress","No active pressure events or open work orders","ok","agrees"],
-        ["Citizen reports","No reports","ok","agrees"],
-        ["Impact ranker","Low risk","ok","agrees"]],
-   alt:["Optional holdout_injection.csv self-test injects leak onset here (14.2 kL/h)"],
-   bn:"DMA-BRD-005 (জনসন রোড) এলাকায় পানির প্রবাহ স্বাভাবিক রয়েছে। কোনো পদক্ষেপের প্রয়োজন নেই।",
-   owner:"Unassigned",status:"Monitoring",
-   log:[["08:00","System","Baseline row ingested (ok)"]]},
-
-  {id:"DMA-MDP-019",area:"Mirpur-12 Pallabi",zone:"MDP",lat:23.8221,lon:90.3567,pop:61000,km:24.5,
-   wo:null,pattern:"Nominal baseline",
-   f:{night:15,reports:0,wo:0,critical:10,sla:10},conf:.84,feed:"live",
-   ev:["Night flow 16.2 kL/h; inflow 600 vs metered 590 kL/day (ok)","No open work orders or pressure alerts"],
-   impact:"Nominal apparent loss (10 kL/day)",
-   next:"No action needed; continue routine monitoring",
-   caveat:"Single-day starter observation; extended baseline marked generated",
-   sig:[["Temporal anomaly","Within baseline (16.2 kL/h)","ok","agrees"],
-        ["Hydraulic stress","No active pressure events or open work orders","ok","agrees"],
-        ["Citizen reports","No reports","ok","agrees"],
-        ["Impact ranker","Low risk","ok","agrees"]],
-   alt:["No anomaly candidates in baseline"],
-   bn:"DMA-MDP-019 (মিরপুর-১২ পল্লবী) এলাকায় পানির প্রবাহ স্বাভাবিক রয়েছে।",
-   owner:"Unassigned",status:"Monitoring",
-   log:[["08:00","System","Baseline row ingested (ok)"]]},
-
-  {id:"DMA-MOT-012",area:"Motijheel Commercial",zone:"MOT",lat:23.7308,lon:90.4175,pop:12000,km:8.3,
-   wo:null,pattern:"Nominal baseline",
-   f:{night:14,reports:0,wo:0,critical:10,sla:10},conf:.84,feed:"live",
-   ev:["Night flow 7.1 kL/h; inflow 250 vs metered 238 kL/day (ok)","No open work orders or pressure alerts"],
-   impact:"Nominal apparent loss (12 kL/day)",
-   next:"No action needed; continue routine monitoring",
-   caveat:"Single-day starter observation; extended baseline marked generated",
-   sig:[["Temporal anomaly","Within baseline (7.1 kL/h)","ok","agrees"],
-        ["Hydraulic stress","No active pressure events or open work orders","ok","agrees"],
-        ["Citizen reports","No reports","ok","agrees"],
-        ["Impact ranker","Low risk","ok","agrees"]],
-   alt:["No anomaly candidates in baseline"],
-   bn:"DMA-MOT-012 (মতিঝিল বাণিজ্যিক) এলাকায় পানির প্রবাহ স্বাভাবিক রয়েছে।",
-   owner:"Unassigned",status:"Monitoring",
-   log:[["08:00","System","Baseline row ingested (ok)"]]},
-
-  {id:"DMA-UTT-011",area:"Uttara Sector 7",zone:"UTT",lat:23.8748,lon:90.3985,pop:38000,km:15.1,
-   wo:null,pattern:"Nominal baseline",
-   f:{night:12,reports:0,wo:0,critical:10,sla:10},conf:.84,feed:"live",
-   ev:["Night flow 11.2 kL/h; inflow 405 vs metered 398 kL/day (ok)","No open work orders or pressure alerts"],
-   impact:"Nominal apparent loss (7 kL/day)",
-   next:"No action needed; continue routine monitoring",
-   caveat:"Single-day starter observation; extended baseline marked generated",
-   sig:[["Temporal anomaly","Within baseline (11.2 kL/h)","ok","agrees"],
-        ["Hydraulic stress","No active pressure events or open work orders","ok","agrees"],
-        ["Citizen reports","No reports","ok","agrees"],
-        ["Impact ranker","Low risk","ok","agrees"]],
-   alt:["No anomaly candidates in baseline"],
-   bn:"DMA-UTT-011 (উত্তরা সেক্টর ৭) এলাকায় পানির প্রবাহ স্বাভাবিক রয়েছে।",
-   owner:"Unassigned",status:"Monitoring",
-   log:[["08:00","System","Baseline row ingested (ok)"]]}
-];
-
-const state={
-  scen:"base",
-  view:{n:"queue"},
-  filter:"all",
-  cases:JSON.parse(JSON.stringify(BASE)),
-  crews:JSON.parse(JSON.stringify(BASE_CREWS)),
-  lang:"en",
-  role:"Coordinator",
-  res:{model:false,role:false}
+const FL = {
+  night: "Night-flow uplift",
+  reports: "Citizen reports",
+  wo: "Work-order age",
+  critical: "Critical sites nearby",
+  sla: "SLA pressure"
 };
 
-function crewInfo(){
-  const list=JSON.parse(JSON.stringify(state.crews));
-  if(state.scen==="E"){
-    const n2=list.find(c=>c.id==="CREW-N2");
-    if(n2&&n2.on==="DMA-GUL-014"){n2.status="available";n2.jobs=0;n2.on=null;}
-  }
-  const availNight=list.filter(c=>c.shift==="night"&&c.status==="available");
-  const freeSlots=availNight.reduce((s,c)=>s+Math.max(0,c.max-c.jobs),0);
-  return {list,availNight,freeSlots};
+const state = {
+  data: null,
+  metrics: null,
+  view: { n: "queue", id: null },
+  filter: "all",
+  lang: "en",
+  role: "Coordinator",
+  mapMode: "leaflet",
+  busy: false,
+  error: null,
+  ingestNote: null
+};
+let leafletMap = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const pct = x => Math.round((x || 0) * 100) + "%";
+const bd = s => String(s).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+const cpill = c => `<span class="pill ${c.conf>=.65?'ok':c.conf>=.45?'warn':'bad'}">Confidence ${pct(c.conf)}</span>`;
+const spill = s => `<span class="pill ${s==='Monitoring'?'mute':'neu'}">${esc(s)}</span>`;
+
+function announce(msg) {
+  const el = document.getElementById("live");
+  if (el) el.textContent = msg;
 }
 
-function derived(c){
-  const k=JSON.parse(JSON.stringify(c)),s=state.scen;
-  k.review=false;k.badges=[];k.banner=null;k.fi="live";
-
-  /* Scenario A: Billing-cycle consumption spike on DMA-JTR-002 */
-  if(s==="A"&&k.id==="DMA-JTR-002"){
-    k.f.night=78;k.conf=.52;k.pattern="Consumption spike: billing artifact likely";
-    k.ev=[
-      "Metered consumption jumped to 612.0 kL while inflow stayed 462.0 kL",
-      "Apparent loss = -150.0 kL (negative apparent loss signature, not a leak)",
-      "Data quality flag: billing_batch · ground_truth_tag excluded from ranker",
-      "Jatrabari General Hospital (SITE-005) inside DMA; WO-9155 open"
-    ];
-    k.next="NRW analyst: verify billing batch before dispatching any night crew";
-    k.caveat="Spike on metered side only; physical leak confidence lowered";
-    k.alt=["Physical leak: unlikely, inflow unchanged (460 → 462 kL)","Meter fault: possible, route to meter audit"];
-    k.sig=[
-      ["Temporal anomaly","Metered jump only (+37%), night flow flat at 14.1 kL/h","warn","artifact"],
-      ["Hydraulic stress","No pressure drop; inflow steady","bad","conflicts"],
-      ["Citizen reports","No report cluster","bad","conflicts"],
-      ["Impact ranker","Low physical-loss risk once billing_batch flag is fused","ok","agrees"]
-    ];
-    k.review=true;
-  }
-
-  /* Scenario B: Report flood on DMA-DHN-003 with flat metrics */
-  if(s==="B"&&k.id==="DMA-DHN-003"){
-    k.f.reports=95;k.f.night=24;k.conf=.38;k.pattern="Report-driven suspicion (verify-first)";
-    k.ev=[
-      "10 burst reports in 18 min around Dhanmondi 27 (RPT-B-0001..0010)",
-      "4 tagged duplicate_of RPT-B-0001 + near-duplicates clustered (~4 distinct reports); 3 missing dma_id_hint mapped via LM-002",
-      "DMA metrics flat at 18:00Z (night flow 12.4 kL/h, inflow 391.5 vs metered 382.0)",
-      "Dhanmondi Diagnostic Center (SITE-003) nearby"
-    ];
-    k.next="Verify first: send 1 check crew for pressure/acoustic check, no excavation";
-    k.caveat="Citizen reports spike while SCADA & night flow stay flat; hydraulic confidence lowered";
-    k.sig=[
-      ["Temporal anomaly","Night flow flat at 12.4 kL/h, no CUSUM alarm","bad","conflicts"],
-      ["Hydraulic stress","Inflow & pressure normal at 18:00Z check","bad","conflicts"],
-      ["Citizen reports","10 burst posts deduplicated & gazetteer-mapped to LM-002","warn","strong · uncorroborated"],
-      ["Impact ranker","Elevated for verification due to clinic nearby","ok","agrees"]
-    ];
-    k.alt=["Localized main leak below DMA threshold: possible, check first","Viral social-media repost cluster: likely (4 exact/near duplicates)","Valve closure/scheduled work: verify with zone log"];
-    k.review=true;
-  }
-
-  /* Scenario C: Stale / offline pressure ingest per pressure_feed_status.json */
-  if(s==="C"){
-    if(k.id==="DMA-GUL-014"){
-      k.feed="stale";k.conf=.35;
-      k.fi="stale · last live 14:32 UTC · overlay 18:00 UTC (stale|estimated)";
-      k.caveat="Sensor SNS-GUL-14A stale since 14:32 UTC; last readings kept, rank frozen";
-      k.sig[1]=["Hydraulic stress","SNS-GUL-14A stale (14:32 UTC); flags: stale|estimated","bad","stale"];
-    }
-    if(k.id==="DMA-MDP-007"){
-      k.feed="offline";k.conf=.25;
-      k.fi="offline · last live 10:05 UTC · overlay 18:00 UTC (stale)";
-      k.caveat="Sensor SNS-MDP-07B offline since 10:05 UTC; no live hydraulic evidence";
-      k.sig[1]=["Hydraulic stress","SNS-MDP-07B offline (10:05 UTC); role unavailable","bad","offline"];
-    }
-    if(k.id==="DMA-DHN-003"){
-      k.fi="live · last live 18:00 UTC (SNS-DHN-03)";
-    }
-  }
-
-  /* Scenario D: Heat demand + physical leak overlap on DMA-MDP-007 */
-  if(s==="D"&&k.id==="DMA-MDP-007"){
-    k.f.night=96;k.f.reports=52;k.conf=.64;k.pattern="Heat demand surge + suspected leak";
-    k.ev=[
-      "Dec 02–03 overlays: inflow 725 → 765 kL/day, metered 562 → 598 kL/day (+6.4% heat surge)",
-      "Night flow stayed elevated & climbed 24.1 → 24.3 kL/h (+62% vs baseline)",
-      "Apparent loss remains ~163–167 kL/day alongside daytime demand surge",
-      "Mirpur-10 High School (SITE-004) inside DMA; WO-9012 open"
-    ];
-    k.narr="Two causes overlap in Mirpur-10 Block A. Daytime heat demand explains the Dec 03 jump in both inflow and metered use, but the elevated 24.3 kL/h overnight flow and 167 kL/day apparent loss persist and point to a physical leak.";
-    k.next="Acoustic survey on Mirpur-10 main; keep heat-demand split in crew brief";
-    k.caveat="Cause attribution split (heat demand vs physical leak) is an estimate";
-    k.alt=["Heat demand only: rejected, night flow & apparent loss remain high","Leak only: rejected, Dec 03 daytime metered & inflow rose together"];
-  }
-
-  /* Scenario E: WO-8831 closed & metrics normalize on DMA-GUL-014 */
-  if(s==="E"&&k.id==="DMA-GUL-014"){
-    k.f={night:16,reports:8,wo:0,critical:90,sla:0};k.conf=.88;
-    k.pattern="Closed: metrics normalizing after repair";
-    k.ev=[
-      "WO-8831 merged & closed 2025-12-01T20:15:00Z (resolution_code: leak_repaired)",
-      "Notes: \"Acoustic survey confirmed joint leak; clamped.\"",
-      "Dec 02 normalize observation: night flow dropped 21.5 → 18.9 kL/h; apparent loss 72 → 38 kL/day"
-    ];
-    k.next="Monitor for 72 h; reopen if night flow rises above baseline";
-    k.caveat="Resolution code: leak_repaired · owner preserved";
-    k.status="Closed";
-    k.log.push(
-      ["20:15","Crew lead","WO-8831 closed · leak_repaired · owner kept: "+k.owner],
-      ["00:05","System","Ingested dma_metrics_normalize.csv · rank refreshed"]
-    );
-  }
-
-  if(state.res.role){
-    k.f.reports=0;
-    k.conf=Math.max(.12,+(k.conf-.12).toFixed(2));
-    k.gap="Citizen-report NLP role is down. Fused from remaining temporal, hydraulic & impact roles.";
-    k.sig=k.sig.filter(x=>x[0]!=="Citizen reports").concat([["Citizen reports","Role unavailable — gap surfaced","bad","down"]]);
-  }
-  if(state.res.model){
-    k.fallback=true;
-    k.conf=Math.min(k.conf,.40);
-    k.caveat="Model service down: deterministic rule-based fallback ranker active, manual review required";
-  }
-  if(k.feed!=="live"||k.conf<.50||k.fallback)k.review=true;
-  k.score=k.fallback
-    ?Math.round(.6*k.f.night+.4*k.f.critical)
-    :Math.round(Object.keys(W).reduce((a,x)=>a+W[x]*k.f[x],0));
-  return k;
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}`);
+  return body;
 }
 
-function list(){
-  const cs=state.cases.map(derived);
-  if(state.scen==="C"){
-    const s=state.scen;state.scen="base";
-    const o=state.cases.map(derived).sort((a,b)=>b.score-a.score).map(x=>x.id);
-    state.scen=s;
-    cs.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));
-    cs.forEach(c=>{if(c.fi!=="live")c.frozen=true;});
-  }else{
-    const done=x=>x.status==="Closed"||x.status==="False positive";
-    cs.sort((a,b)=>(done(a)-done(b))||(b.score-a.score));
+async function loadAll() {
+  state.busy = true;
+  state.error = null;
+  try {
+    const [st, met] = await Promise.all([apiJson("/api/state"), apiJson("/metrics")]);
+    state.data = st;
+    state.metrics = met;
+  } catch (err) {
+    state.error = `Backend unreachable (${err.message}). Start server: uvicorn backend.app.main:app --port 8000`;
+  } finally {
+    state.busy = false;
+    render();
   }
-  return cs;
 }
 
-const pct=x=>Math.round(x*100)+"%";
-const bd=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
-const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const cpill=c=>`<span class="pill ${c.conf>=.65?'ok':c.conf>=.45?'warn':'bad'}">Confidence ${pct(c.conf)}</span>`;
-const spill=s=>`<span class="pill ${s==='Monitoring'?'mute':'neu'}">${esc(s)}</span>`;
-
-function bnAlert(c){
-  if(c.status==="Closed")return `${c.id} (${c.area}) এলাকার কেসটি বন্ধ করা হয়েছে। ৭২ ঘণ্টা পর্যবেক্ষণ চলবে।`;
-  return `${c.id} (${c.area}) এলাকায় পানির সন্দেহজনক ক্ষতির লক্ষণ আছে, যাচাই প্রয়োজন। আস্থা ${bd(pct(c.conf))}।${c.fi!=="live"?" চাপের তথ্য পুরনো বা অনুপস্থিত, তাই আস্থা কম।":""}${c.review?" মানুষের পর্যালোচনা ছাড়া কোনো দল পাঠানো হবে না।":" দল পাঠানোর সিদ্ধান্ত সমন্বয়কারী নেবেন।"}`;
-}
-
-function announce(msg){
-  const el=document.getElementById("live");
-  if(el)el.textContent=msg;
-}
-
-function go(n,id){
-  state.view={n,id};
-  const suffix=id?"-"+id.replace("DMA-",""):"";
-  history.replaceState(null,"","#"+n+suffix);
+async function selectScenario(scenId) {
+  state.busy = true;
+  state.error = null;
+  state.ingestNote = null;
   render();
-  window.scrollTo(0,0);
-}
-
-function crumbs(c){
-  const v=state.view,out=[`<button type="button" data-go="queue">Queue</button>`];
-  if(v.n==="map")out.push("›","Ward &amp; DMA map");
-  else if(v.n==="system")out.push("›","System status");
-  else if(v.n!=="queue"&&c){
-    out.push("›",`<button type="button" data-go="case" data-id="${esc(c.id)}">${esc(c.id)}</button>`);
-    if(v.n==="signals")out.push("›","Signals and fusion");
-    if(v.n==="workflow")out.push("›","Ownership and audit");
-    if(v.n==="case")out[out.length-1]=esc(c.id);
+  try {
+    const [st, met] = await Promise.all([
+      apiJson(`/api/scenarios/${encodeURIComponent(scenId)}/replay`, { method: "POST" }),
+      apiJson("/metrics")
+    ]);
+    state.data = st;
+    state.metrics = met;
+    announce(`Scenario ${SCEN[scenId] || scenId} loaded`);
+  } catch (err) {
+    state.error = err.message;
+  } finally {
+    state.busy = false;
+    render();
   }
-  document.getElementById("crumbs").innerHTML=out.join(" ");
 }
 
-function initStaticControls(){
-  document.getElementById("scen").innerHTML=Object.entries(SCEN)
-    .map(([k,l])=>`<button type="button" aria-pressed="${state.scen===k}" data-scen="${k}">${esc(l)}</button>`)
+async function triggerAction(dmaId, actName) {
+  const q = id => { const e = document.getElementById(id); return e ? e.value : ""; };
+  let url = `/api/cases/${encodeURIComponent(dmaId)}/${actName}`;
+  let payload = { actor: state.role };
+  if (actName === "assign") payload = { crew: q("crew"), actor: state.role };
+  if (actName === "close") payload = { resolution_code: q("rc"), notes: q("rn"), actor: state.role };
+  if (actName === "fp") payload = { reason: q("fpr"), actor: state.role };
+
+  state.error = null;
+  try {
+    const st = await apiJson(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    state.data = st;
+    state.metrics = await apiJson("/metrics");
+    announce(`Case ${dmaId} updated: ${actName}`);
+    render();
+  } catch (err) {
+    state.error = `Action blocked: ${err.message}`;
+    render();
+  }
+}
+
+async function toggleResilience(key) {
+  if (!state.data) return;
+  const body = {};
+  if (key === "model") body.model_down = !state.data.model_down;
+  if (key === "role") body.role_down = !state.data.role_down;
+  if (key === "db") body.db_down = !state.data.db_down;
+  try {
+    state.data = await apiJson("/api/resilience", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    state.metrics = await apiJson("/metrics");
+    render();
+  } catch (err) {
+    state.error = err.message;
+    render();
+  }
+}
+
+async function uploadCsvFile() {
+  const fileEl = document.getElementById("csv-file");
+  const entEl = document.getElementById("csv-entity");
+  if (!fileEl || !fileEl.files || !fileEl.files.length) {
+    state.ingestNote = "Select a CSV file first.";
+    render();
+    return;
+  }
+  const fd = new FormData();
+  fd.append("file", fileEl.files[0]);
+  fd.append("entity_name", entEl ? entEl.value : "dma_metrics");
+  try {
+    const out = await apiJson("/api/ingest/csv", { method: "POST", body: fd });
+    state.data = out.state;
+    state.metrics = await apiJson("/metrics");
+    state.ingestNote = `Uploaded ${esc(out.ingest.source)} (${esc(out.ingest.entity)}): accepted=${out.ingest.accepted}, rejected=${out.ingest.rejected}`;
+    render();
+  } catch (err) {
+    state.ingestNote = `Upload failed: ${err.message}`;
+    render();
+  }
+}
+
+function go(n, id = null) {
+  state.view = { n, id };
+  const suffix = id ? "-" + id.replace("DMA-", "") : "";
+  history.replaceState(null, "", "#" + n + suffix);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function initStaticControls() {
+  document.getElementById("scen").innerHTML = Object.entries(SCEN)
+    .map(([k, l]) => `<button type="button" aria-pressed="false" data-scen="${k}">${esc(l)}</button>`)
     .join('<span class="seg-sep" aria-hidden="true">|</span>');
 }
 
-function syncControls(){
-  const roleSel=document.getElementById("role-select");
-  if(roleSel&&roleSel.value!==state.role)roleSel.value=state.role;
-  document.querySelectorAll("#ctl-nav button[data-go]").forEach(b=>{
-    b.setAttribute("aria-pressed",String(b.dataset.go===state.view.n));
+function syncControls() {
+  const curScen = state.data ? state.data.scenario : "base";
+  const roleSel = document.getElementById("role-select");
+  if (roleSel && roleSel.value !== state.role) roleSel.value = state.role;
+  document.querySelectorAll("#ctl-nav button[data-go]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.go === state.view.n));
   });
-  document.querySelectorAll("#scen button[data-scen]").forEach(b=>{
-    b.setAttribute("aria-pressed",String(b.dataset.scen===state.scen));
+  document.querySelectorAll("#scen button[data-scen]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.scen === curScen));
   });
 }
 
-function render(){
-  syncControls();
-  const v=state.view,cs=list(),c=cs.find(x=>x.id===v.id)||cs[0];
-  crumbs(c);
-  const el=document.getElementById("view");
-  if(v.n==="queue")el.innerHTML=queue(cs);
-  else if(v.n==="map")el.innerHTML=mapView(cs);
-  else if(v.n==="case")el.innerHTML=caseView(c,cs);
-  else if(v.n==="signals")el.innerHTML=signals(c);
-  else if(v.n==="system")el.innerHTML=system(cs);
-  else el.innerHTML=workflow(c);
+function crumbs(c) {
+  const v = state.view, out = [`<button type="button" data-go="queue">Queue</button>`];
+  if (v.n === "map") out.push("›", "Ward &amp; DMA map");
+  else if (v.n === "system") out.push("›", "System status");
+  else if (v.n !== "queue" && c) {
+    out.push("›", `<button type="button" data-go="case" data-id="${esc(c.id)}">${esc(c.id)}</button>`);
+    if (v.n === "signals") out.push("›", "Signals and fusion");
+    if (v.n === "workflow") out.push("›", "Ownership and audit");
+    if (v.n === "case") out[out.length - 1] = esc(c.id);
+  }
+  document.getElementById("crumbs").innerHTML = out.join(" ");
 }
 
-function queueVisible(cs){
-  return state.filter==="priority"
-    ?cs.filter(c=>c.score>=35||c.status!=="Monitoring")
-    :cs;
+function roleBannerHtml() {
+  if (state.role === "Coordinator") return "";
+  if (state.role === "Crew lead") {
+    return `<div class="banner info"><b>Crew Lead View:</b> Highlighting field next steps, exact verification locations, and Ack/Close actions.</div>`;
+  }
+  return `<div class="banner info"><b>NRW Analyst View:</b> Highlighting billing/heat artifact checks, sensor feed conflicts, and false-positive audits.</div>`;
 }
 
-function queueRowsHtml(cs,visible){
-  const ci=crewInfo();
-  return visible.map(c=>{
-    const rank=cs.findIndex(x=>x.id===c.id)+1;
-    const top=Object.keys(W).sort((a,b)=>c.f[b]-c.f[a]).slice(0,2).map(k=>FL[k]+" "+c.f[k]).join(" · ");
-    const fits=c.status!=="Closed"&&c.status!=="False positive"&&c.status!=="Monitoring"&&!c.review&&ci.freeSlots>0&&rank<=ci.freeSlots+1;
+function queueRowsHtml(cs, visible, crews) {
+  const freeNight = crews.filter(c => c.shift === "night" && c.status === "available")
+    .reduce((s, c) => s + Math.max(0, c.max - c.jobs), 0);
+  const w = (state.data && state.data.weights) || { night:.3, reports:.2, wo:.15, critical:.2, sla:.15 };
+
+  return visible.map(c => {
+    const rank = cs.findIndex(x => x.id === c.id) + 1;
+    const top = Object.keys(w).sort((a, b) => c.f[b] - c.f[a]).slice(0, 2).map(k => FL[k] + " " + c.f[k]).join(" · ");
+    const fits = c.status !== "Closed" && c.status !== "False positive" && c.status !== "Monitoring" && !c.review && freeNight > 0 && rank <= freeNight + 1;
+    const roleHint = state.role === "Crew lead"
+      ? `<p><b>Next step:</b> ${esc(c.next)}</p>`
+      : (state.role === "NRW analyst" ? `<p><b>Caveat / check:</b> ${esc(c.caveat)}</p>` : "");
+
     return `<button type="button" class="row" data-go="case" data-id="${esc(c.id)}">
       <div class="rk">${rank}</div>
       <div>
         <h3>${esc(c.id)} · ${esc(c.area)}</h3>
         <p>${esc(c.pattern)}</p>
-        <p>Top factors: ${esc(top)}${c.wo?" · "+esc(c.wo):""}</p>
-        ${c.fi!=="live"?`<p>Pressure: ${esc(c.fi)}</p>`:""}
+        <p>Top factors: ${esc(top)}${c.wo ? " · " + esc(c.wo) : ""}</p>
+        ${roleHint}
+        ${c.fi !== "live" && !c.fi.startsWith("live ") ? `<p>Pressure: ${esc(c.fi)}</p>` : ""}
       </div>
       <div class="right">
         ${cpill(c)}
-        ${c.review?'<span class="pill bad">Review required</span>':spill(c.status)}
-        ${fits?'<span class="pill ok">Fits tonight\'s crew</span>':""}
-        ${c.frozen?'<span class="pill warn">Rank frozen 14:32 UTC</span>':""}
+        ${c.review ? '<span class="pill bad">Review required</span>' : spill(c.status)}
+        ${fits ? '<span class="pill ok">Fits tonight\'s crew</span>' : ""}
+        ${c.frozen ? '<span class="pill warn">Rank frozen</span>' : ""}
       </div>
     </button>`;
   }).join("");
 }
 
-function queue(cs){
-  const T={
-    base:["info","All 8 DMAs from <code>dma_master.csv</code> ranked by fused multi-role score. Click any DMA to inspect signals and crew dispatch."],
-    A:["warn","<b>A · Billing spike (DMA-JTR-002).</b> Metered consumption jumped to 612 kL while inflow stayed 462 kL (negative apparent loss). Flagged as probable billing artifact, not a physical leak."],
-    B:["warn","<b>B · Report flood (DMA-DHN-003).</b> 10 burst reports around Dhanmondi 27 deduplicated alongside flat SCADA metrics. Top item is verify-first, not confirmed."],
-    C:["warn","<b>C · Degraded mode (pressure_feed_status.json).</b> Global ingest degraded: SNS-GUL-14A is stale (14:32 UTC) and SNS-MDP-007 is offline (10:05 UTC). Ranks frozen and confidence lowered."],
-    D:["info","<b>D · Heat + leak (DMA-MDP-007).</b> Daytime heat demand surge and a persistent 24.3 kL/h overnight flow overlap in Mirpur-10 Block A."],
-    E:["info","<b>E · Case closure (DMA-GUL-014).</b> WO-8831 closed (<code>leak_repaired</code>) with owner preserved; <code>dma_metrics_normalize.csv</code> ingested and rank refreshed."]
-  }[state.scen];
+function queueView(d) {
+  const cs = d.cases, crews = d.crews;
+  const T = {
+    base: ["info", "All 8 DMAs ranked live by 4 AI/NLP roles + Fusion policy on 46-day extended Data_Pack history."],
+    A: ["warn", "<b>A · Billing spike (DMA-JTR-002).</b> Metered jump (612 kL) with flat inflow (462 kL) yields negative apparent loss (-150 kL). Flagged as artifact, not leak."],
+    B: ["warn", "<b>B · Report flood (DMA-DHN-003).</b> 10 burst reports around Dhanmondi 27 cross-lingually deduplicated against flat SCADA telemetry → verify-first."],
+    C: ["warn", "<b>C · Degraded mode (pressure_feed_status.json).</b> SNS-GUL-14A is stale (14:32 UTC) and SNS-MDP-007B is offline (10:05 UTC). Rank frozen &amp; confidence capped."],
+    D: ["info", "<b>D · Heat + leak overlap (DMA-MDP-007).</b> Daytime demand surged (+6.4%) while night flow stayed elevated at 24.3 kL/h."],
+    E: ["info", "<b>E · Case closure (DMA-GUL-014).</b> WO-8831 closed (leak_repaired) keeping assignee owner; metrics normalized and rank refreshed."]
+  }[d.scenario] || ["info", "Live engine queue."];
 
-  let b=`<div class="banner ${T[0]}">${T[1]}</div>`;
-  if(state.res.model)b+=`<div class="banner warn"><b>Fallback ranker active.</b> Model service is down; ranking uses night flow and critical sites only. Every item requires manual review.</div>`;
-  if(state.res.role)b+=`<div class="banner warn"><b>One role down.</b> Citizen-report NLP is unavailable; remaining roles are fused and confidence is lowered.</div>`;
+  let b = `<div class="banner ${T[0]}">${T[1]}</div>` + roleBannerHtml();
+  if (d.db_degraded) b += `<div class="banner bad"><b>Database unavailable (resilience mode).</b> Serving cached read-only snapshot. Workflow writes are paused safely.</div>`;
+  if (d.model_down) b += `<div class="banner warn"><b>Fallback ranker active.</b> ML service simulated down; deterministic night-flow + critical-site ranker running.</div>`;
+  if (d.role_down) b += `<div class="banner warn"><b>Citizen-report NLP role down.</b> Fused from remaining Temporal, Hydraulic &amp; Impact roles with surfaced gap.</div>`;
 
-  const ci=crewInfo();
-  const nightSummary=ci.list.filter(x=>x.shift==="night")
-    .map(x=>`${esc(x.id)} (${esc(x.name)}): ${x.status==="available"?`${x.max-x.jobs}/${x.max} slots free`:"busy"+(x.on?" on "+esc(x.on):"")}`)
+  const nightSummary = crews.filter(x => x.shift === "night")
+    .map(x => `${esc(x.id)} (${esc(x.name)}): ${x.status === "available" ? `${x.max - x.jobs}/${x.max} slots free` : "busy" + (x.on ? " on " + esc(x.on) : "")}`)
     .join(" · ");
-  b+=`<div class="panel"><b>Crews tonight (crews.csv)</b><br><span style="color:var(--mute);font-size:14px">${nightSummary}. Day teams (CREW-D1..D3) off shift. Available night capacity: <b>${ci.freeSlots}</b> job slot${ci.freeSlots===1?"":"s"}.</span></div>`;
+  const freeSlots = crews.filter(c => c.shift === "night" && c.status === "available")
+    .reduce((s, c) => s + Math.max(0, c.max - c.jobs), 0);
 
-  const visible=queueVisible(cs);
+  b += `<div class="panel"><b>Crews tonight (crews.csv)</b><br><span style="color:var(--mute);font-size:14px">${nightSummary}. Day crews off shift. Available night capacity: <b>${freeSlots}</b> job slot${freeSlots === 1 ? "" : "s"}.</span></div>`;
 
-  b+=`<div class="qbar">
+  const visible = state.filter === "priority" ? cs.filter(c => c.score >= 35 || c.status !== "Monitoring") : cs;
+  b += `<div class="qbar">
     <h2 id="q-title" style="margin:0;font-size:16px">Ranked queue (${visible.length} of ${cs.length} DMAs)</h2>
     <div>
       <label for="q-filter" class="sr-only">Filter queue</label>
       <select id="q-filter">
-        <option value="all" ${state.filter==="all"?"selected":""}>Show all 8 DMAs</option>
-        <option value="priority" ${state.filter==="priority"?"selected":""}>Priority &amp; open cases only</option>
+        <option value="all" ${state.filter === "all" ? "selected" : ""}>Show all 8 DMAs</option>
+        <option value="priority" ${state.filter === "priority" ? "selected" : ""}>Priority &amp; open cases only</option>
       </select>
     </div>
   </div>
-  <div id="q-rows">${queueRowsHtml(cs,visible)}</div>`;
-
+  <div id="q-rows">${queueRowsHtml(cs, visible, crews)}</div>`;
   return b;
 }
 
-function mapView(cs){
-  const lons=cs.map(c=>c.lon),lats=cs.map(c=>c.lat);
-  const minLon=Math.min(...lons)-0.015,maxLon=Math.max(...lons)+0.015;
-  const minLat=Math.min(...lats)-0.015,maxLat=Math.max(...lats)+0.015;
-  const Wpx=520,Hpx=380,pad=34;
-  const px=lon=>pad+((lon-minLon)/(maxLon-minLon))*(Wpx-2*pad);
-  const py=lat=>Hpx-pad-((lat-minLat)/(maxLat-minLat))*(Hpx-2*pad);
+function svgFallbackHtml(d) {
+  const cs = d.cases, sites = d.critical_sites || [], feats = (d.boundaries && d.boundaries.features) || [];
+  const lons = cs.map(c => c.lon), lats = cs.map(c => c.lat);
+  const minLon = Math.min(...lons) - 0.015, maxLon = Math.max(...lons) + 0.015;
+  const minLat = Math.min(...lats) - 0.015, maxLat = Math.max(...lats) + 0.015;
+  const Wpx = 540, Hpx = 390, pad = 34;
+  const px = lon => pad + ((lon - minLon) / (maxLon - minLon)) * (Wpx - 2 * pad);
+  const py = lat => Hpx - pad - ((lat - minLat) / (maxLat - minLat)) * (Hpx - 2 * pad);
 
-  const polys=Object.entries(GEO_POLYS).map(([id,pts])=>{
-    const d=pts.map(([lon,lat])=>`${px(lon).toFixed(1)},${py(lat).toFixed(1)}`).join(" ");
-    return `<polygon points="${d}" fill="rgba(14,100,121,0.14)" stroke="#0e6479" stroke-width="1.5" stroke-dasharray="3 2"></polygon>`;
+  const polys = feats.map(ft => {
+    const ring = (ft.geometry && ft.geometry.coordinates && ft.geometry.coordinates[0]) || [];
+    const pts = ring.map(([lo, la]) => `${px(lo).toFixed(1)},${py(la).toFixed(1)}`).join(" ");
+    const isOrig = ft.properties && ft.properties.data_origin === "original_datapack";
+    return `<polygon points="${pts}" fill="${isOrig ? "rgba(14,100,121,0.18)" : "rgba(14,100,121,0.08)"}" stroke="#0e6479" stroke-width="1.4" stroke-dasharray="${isOrig ? "none" : "3 2"}"></polygon>`;
   }).join("");
 
-  const sites=CRITICAL_SITES.map(s=>{
-    const x=px(s.lon).toFixed(1),y=py(s.lat).toFixed(1);
-    return `<rect x="${x-4}" y="${y-4}" width="8" height="8" rx="1.5" fill="#85590f" stroke="#fff" stroke-width="1"><title>${esc(s.name)} (${esc(s.type)})</title></rect>`;
-  }).join("");
-
-  const nodes=cs.map((c,i)=>{
-    const x=px(c.lon).toFixed(1),y=py(c.lat).toFixed(1);
-    const fill=c.status==="Closed"?"#2d6a4b":c.review?"#a23a31":c.score>=50?"#0e6479":"#667276";
-    const r=c.score>=50?11:8;
-    return `<g>
-      <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"><title>#${i+1} ${esc(c.id)} · ${esc(c.area)} (score ${c.score})</title></circle>
+  const siteMarks = sites.map(s => `<rect x="${px(s.lon)-3.5}" y="${py(s.lat)-3.5}" width="7" height="7" rx="1.5" fill="#85590f" stroke="#fff" stroke-width="1"><title>${esc(s.name)} (${esc(s.site_type || s.type)})</title></rect>`).join("");
+  const nodes = cs.map((c, i) => {
+    const x = px(c.lon).toFixed(1), y = py(c.lat).toFixed(1);
+    const fill = c.status === "Closed" ? "#2d6a4b" : c.review ? "#a23a31" : c.score >= 50 ? "#0e6479" : "#667276";
+    const r = c.score >= 50 ? 10 : 8;
+    return `<g style="cursor:pointer" data-go="case" data-id="${esc(c.id)}">
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"><title>#${i+1} ${esc(c.id)} · ${esc(c.area)}</title></circle>
       <text x="${Number(x)+r+4}" y="${Number(y)+4}" font-size="11" font-weight="600" fill="#1c2528">${esc(c.id.replace("DMA-",""))}</text>
     </g>`;
   }).join("");
 
-  const items=cs.map((c,i)=>`<li>
+  return `<svg class="map-svg" viewBox="0 0 ${Wpx} ${Hpx}" role="img" aria-label="Fallback DMA boundary and critical sites vector map">${polys}${siteMarks}${nodes}</svg>`;
+}
+
+function mountLeafletMap(d) {
+  const el = document.getElementById("leaflet-map");
+  if (!el) return;
+  if (typeof L === "undefined") {
+    el.outerHTML = svgFallbackHtml(d);
+    return;
+  }
+  if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+  leafletMap = L.map(el).setView([23.775, 90.39], 11);
+  const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "&copy; OpenStreetMap contributors"
+  });
+  tiles.on("tileerror", () => { /* keep interactive vector overlays cleanly if tiles blocked offline */ });
+  tiles.addTo(leafletMap);
+
+  const features = (d.boundaries && d.boundaries.features) || [];
+  features.forEach(ft => {
+    const ring = (ft.geometry && ft.geometry.coordinates && ft.geometry.coordinates[0]) || [];
+    const latlngs = ring.map(([lon, lat]) => [lat, lon]);
+    const isOrig = ft.properties && ft.properties.data_origin === "original_datapack";
+    const poly = L.polygon(latlngs, {
+      color: "#0e6479",
+      weight: isOrig ? 2 : 1.5,
+      dashArray: isOrig ? null : "4 4",
+      fillOpacity: isOrig ? 0.18 : 0.09
+    }).addTo(leafletMap);
+    poly.bindPopup(`<b>${esc(ft.properties.dma_id)}</b> · ${esc(ft.properties.name)}<br><small>Origin: ${esc(ft.properties.data_origin || "datapack")}</small>`);
+  });
+
+  (d.critical_sites || []).forEach(s => {
+    L.circleMarker([s.lat, s.lon], {
+      radius: 4, color: "#85590f", fillColor: "#d99b26", fillOpacity: 0.9, weight: 1
+    }).addTo(leafletMap).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.site_type)} (${esc(s.dma_id)})<br><small>${esc(s.data_origin)}</small>`);
+  });
+
+  d.cases.forEach((c, i) => {
+    const col = c.status === "Closed" ? "#2d6a4b" : c.review ? "#a23a31" : c.score >= 50 ? "#0e6479" : "#667276";
+    const mk = L.circleMarker([c.lat, c.lon], {
+      radius: c.score >= 50 ? 10 : 7, color: "#fff", weight: 2, fillColor: col, fillOpacity: 0.95
+    }).addTo(leafletMap);
+    mk.bindPopup(`<b>#${i+1} ${esc(c.id)} · ${esc(c.area)}</b><br>Score: ${c.score} · Confidence: ${pct(c.conf)}<br>${esc(c.pattern)}<br><button type="button" class="btn" style="margin-top:6px;padding:4px 10px;font-size:12px" data-go="case" data-id="${esc(c.id)}">Open case</button>`);
+  });
+}
+
+function mapView(d) {
+  const cs = d.cases;
+  const canLeaflet = state.mapMode === "leaflet" && typeof L !== "undefined";
+  const items = cs.map((c, i) => `<li>
     <button type="button" data-go="case" data-id="${esc(c.id)}">
       <span><b>#${i+1} ${esc(c.id)}</b> · ${esc(c.area)}</span>
       <span>${cpill(c)}</span>
@@ -621,245 +483,246 @@ function mapView(cs){
   </li>`).join("");
 
   return `<div class="panel">
-    <h2>Ward &amp; DMA spatial context (dma_master.csv + dma_boundaries.geojson + critical_sites.csv)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <h2 style="margin:0">Ward &amp; DMA map (8/8 polygons · ${(d.critical_sites || []).length} critical sites)</h2>
+      <div class="lang">
+        <button type="button" aria-pressed="${canLeaflet}" data-mapmode="leaflet">Leaflet + OSM</button>
+        <button type="button" aria-pressed="${!canLeaflet}" data-mapmode="svg">Offline SVG</button>
+      </div>
+    </div>
     <div class="map-grid">
       <div>
-        <svg class="map-svg" viewBox="0 0 ${Wpx} ${Hpx}" role="img" aria-label="Synthetic DMA centroids, GeoJSON boundaries for GUL-014 and MDP-007, and critical sites">
-          ${polys}
-          ${sites}
-          ${nodes}
-        </svg>
+        ${canLeaflet ? `<div id="leaflet-map" class="map-canvas"></div>` : svgFallbackHtml(d)}
         <div class="legend">
           <span><i class="dot" style="background:#0e6479"></i> Priority DMA</span>
           <span><i class="dot" style="background:#a23a31"></i> Review required</span>
           <span><i class="dot" style="background:#2d6a4b"></i> Closed</span>
-          <span><i class="dot" style="background:#667276"></i> Nominal</span>
-          <span><i class="dot" style="background:#85590f;border-radius:2px"></i> Clinic / School / Hospital</span>
+          <span><i class="dot" style="background:#85590f"></i> Hospitals / Clinics / Schools (Data_Pack + OSM)</span>
         </div>
-        <p class="note">Polygons rendered from <code>dma_boundaries.geojson</code> (2 of 8 DMAs); remaining 6 DMAs plotted by master centroids. Coordinates are synthetic.</p>
+        <p class="note">Original 2 polygons from <code>dma_boundaries.geojson</code> + 6 generated DMA service zones; critical sites extended via OpenStreetMap Photon.</p>
       </div>
       <ul class="map-list">${items}</ul>
     </div>
   </div>`;
 }
 
-function caseView(c,cs){
-  const rank=cs.findIndex(x=>x.id===c.id)+1;
-  const alert=state.lang==="en"
-    ?`${c.status==="Closed"?"Case update":"Suspected loss"} in ${c.area} (${c.id}): ${c.ev[0]}. ${c.caveat}. Confidence ${pct(c.conf)}. Next step: ${c.next}.`
-    :(state.scen==="base"&&!state.res.model&&!state.res.role&&c.status!=="Closed"?c.bn:bnAlert(c));
+function caseView(c, d) {
+  const rank = d.cases.findIndex(x => x.id === c.id) + 1;
+  const alert = state.lang === "en"
+    ? `${c.status === "Closed" ? "Case update" : "Suspected loss"} in ${c.area} (${c.id}): ${c.ev[0] || c.pattern}. ${c.caveat}. Confidence ${pct(c.conf)}. Next step: ${c.next}.`
+    : c.bn;
   return `<div class="panel">
     <h2>Rank #${rank} · ${esc(c.id)} · ${esc(c.area)}</h2>
     <p style="margin:0 0 10px;color:var(--mute);font-size:14px">${esc(c.pattern)}</p>
-    <p style="margin:0 0 12px">${cpill(c)} ${c.review?'<span class="pill bad">Review required: no auto-dispatch</span>':''} ${c.feed!=="live"?`<span class="pill warn">Pressure feed ${esc(c.feed)}</span>`:''}</p>
+    <p style="margin:0 0 12px">${cpill(c)} ${c.review ? '<span class="pill bad">Review required: no auto-dispatch</span>' : ""} ${c.feed !== "live" ? `<span class="pill warn">Pressure feed ${esc(c.feed)}</span>` : ""} ${c.frozen ? '<span class="pill warn">Rank frozen</span>' : ""}</p>
     <dl>
-      <dt>Evidence</dt><dd>${c.ev.map(e=>"• "+esc(e)).join("<br>")}</dd>
+      <dt>Evidence</dt><dd>${c.ev.map(e => "• " + esc(e)).join("<br>")}</dd>
       <dt>Impact</dt><dd>${esc(c.impact)}</dd>
       <dt>Next step</dt><dd><b>${esc(c.next)}</b></dd>
       <dt>Caveat</dt><dd>${esc(c.caveat)}</dd>
       <dt>Pressure feed</dt><dd>${esc(c.fi)}</dd>
-      ${c.narr?`<dt>Narrative</dt><dd>${esc(c.narr)}</dd>`:""}
-      ${c.gap?`<dt>Gap</dt><dd>${esc(c.gap)}</dd>`:""}
-      <dt>Owner</dt><dd>${esc(c.owner)} · ${esc(c.status)}${c.wo?" · "+esc(c.wo):""}</dd>
+      ${c.narr ? `<dt>Narrative</dt><dd>${esc(c.narr)}</dd>` : ""}
+      ${c.gap ? `<dt>Gap</dt><dd>${esc(c.gap)}</dd>` : ""}
+      <dt>Owner</dt><dd>${esc(c.owner)} · ${esc(c.status)}${c.wo ? " · " + esc(c.wo) : ""}</dd>
     </dl>
   </div>
   <div class="panel">
-    <h2>Operator alert</h2>
+    <h2>Operator alert (evidence-bound)</h2>
     <div class="lang" role="group" aria-label="Alert language">
-      <button type="button" aria-pressed="${state.lang==="en"}" data-lang="en">English</button>
-      <button type="button" aria-pressed="${state.lang==="bn"}" data-lang="bn">বাংলা</button>
+      <button type="button" aria-pressed="${state.lang === "en"}" data-lang="en">English</button>
+      <button type="button" aria-pressed="${state.lang === "bn"}" data-lang="bn">বাংলা</button>
     </div>
     <p style="margin:0" lang="${state.lang}">${esc(alert)}</p>
   </div>
   <div class="tiles">
     <button type="button" class="tile" data-go="signals" data-id="${esc(c.id)}">
       <b>Why this rank</b>
-      <span>Four signal roles, where they agree or conflict, alternatives considered</span>
+      <span>4 intelligence roles (score ${c.score}, ML risk ${pct(c.p_leak_ml)}), conflicts &amp; alternatives</span>
     </button>
     <button type="button" class="tile" data-go="workflow" data-id="${esc(c.id)}">
       <b>Ownership and audit</b>
-      <span>Assign, acknowledge, escalate, close, export audit history</span>
+      <span>Assign, acknowledge, escalate, close, export audit JSON</span>
     </button>
   </div>`;
 }
 
-function signals(c){
-  const bars=Object.keys(W)
-    .map(k=>`<div class="bar"><span>${esc(FL[k])} (${Math.round(W[k]*100)}%)</span><i><u style="width:${c.f[k]}%"></u></i><span>${c.f[k]}</span></div>`)
+function signalsView(c, d) {
+  const w = d.weights || { night:.3, reports:.2, wo:.15, critical:.2, sla:.15 };
+  const bars = Object.keys(w)
+    .map(k => `<div class="bar"><span>${esc(FL[k])} (${Math.round(w[k] * 100)}%)</span><i><u style="width:${c.f[k]}%"></u></i><span>${c.f[k]}</span></div>`)
     .join("");
-  const sg=c.sig
-    .map(s=>`<div class="sig"><div><b>${esc(s[0])}</b><span class="pill ${esc(s[2])}">${esc(s[3])}</span></div><p>${esc(s[1])}</p></div>`)
+  const sg = c.sig
+    .map(s => `<div class="sig"><div><b>${esc(s[0])}</b><span class="pill ${esc(s[2])}">${esc(s[3])}</span></div><p>${esc(s[1])}</p></div>`)
     .join("");
-  return `<div class="panel"><h2>Ranking factors · ${esc(c.id)} · score ${c.score}</h2>${bars}</div>
-  <div class="panel"><h2>Intelligence roles</h2>${sg}</div>
+  return `<div class="panel"><h2>Ranking factors · ${esc(c.id)} · fused score ${c.score} (ML leak risk ${pct(c.p_leak_ml)})</h2>${bars}</div>
+  <div class="panel"><h2>4 Intelligence roles</h2>${sg}</div>
   <div class="panel">
-    <h2>Fusion policy decision</h2>
-    <p style="margin:0 0 8px">${c.review?"Confidence capped at "+pct(c.conf)+" and routed to human review because signals conflict or data is stale or missing.":"Signals broadly agree (confidence "+pct(c.conf)+"). Dispatch still requires human coordinator confirmation."}</p>
-    <b style="font-size:15px">Alternatives considered</b><br>${c.alt.map(a=>"• "+esc(a)).join("<br>")}
-    <p class="note">Humans still decide whether to send a crew and whether to excavate after acoustic/pressure verification.</p>
+    <h2>Fusion policy decision (${esc(d.policy_version)})</h2>
+    <p style="margin:0 0 8px">${c.review ? "Confidence capped at " + pct(c.conf) + " and routed to human review because signals conflict or sensor data is stale/missing." : "Signals aligned (confidence " + pct(c.conf) + "). Dispatch remains a human decision."}</p>
+    <b style="font-size:15px">Alternatives considered</b><br>${c.alt.map(a => "• " + esc(a)).join("<br>")}
+    <p class="note">Hard guardrail: no automated billing/valve action and no theft allegations.</p>
   </div>`;
 }
 
-function workflow(c){
-  const R=state.role,closed=c.status==="Closed"||c.status==="False positive",newc=c.owner==="Unassigned",co=R==="Coordinator",fld=R!=="NRW analyst";
-  const dis=x=>closed||x?"disabled":"";
-  const ci=crewInfo();
-  const opts=ci.list.map(cr=>{
-    const tag=cr.status==="available"?`available (${cr.max-cr.jobs} slot)`:cr.status;
-    return `<option value="${esc(cr.id+" ("+cr.name+")")}">${esc(cr.id)} · ${esc(cr.name)} [${esc(tag)}]</option>`;
+function workflowView(c, d) {
+  const R = state.role, closed = c.status === "Closed" || c.status === "False positive";
+  const newc = c.owner === "Unassigned", co = R === "Coordinator", fld = R !== "NRW analyst";
+  const ro = Boolean(d.read_only);
+  const dis = x => (ro || closed || x) ? "disabled" : "";
+  const opts = d.crews.map(cr => {
+    const tag = cr.status === "available" ? `available (${cr.max - cr.jobs} slot)` : cr.status;
+    return `<option value="${esc(cr.id + " (" + cr.name + ")")}">${esc(cr.id)} · ${esc(cr.name)} [${esc(tag)}]</option>`;
   }).join("");
 
   return `<div class="panel">
     <h2>Owner and status · ${esc(c.id)}</h2>
+    ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
     <dl>
       <dt>Owner</dt><dd>${esc(c.owner)}</dd>
       <dt>Status</dt><dd>${spill(c.status)}</dd>
-      <dt>Work order</dt><dd>${esc(c.wo||"None")}</dd>
+      <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
       <dt>Next step</dt><dd>${esc(c.next)}</dd>
     </dl>
-    ${c.review?'<div class="banner warn" style="margin:12px 0 0">Review required: assignment is a manual choice, nothing is dispatched automatically.</div>':''}
+    ${c.review ? '<div class="banner warn" style="margin:12px 0 0">Review required: assignment is a manual choice, nothing is dispatched automatically.</div>' : ""}
     <div class="btns">
-      ${co?`<label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select><button type="button" class="btn" ${dis(0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>`:""}
-      ${fld?`<button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>`:""}
-      ${co?`<button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>`:""}
+      ${co ? `<label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select><button type="button" class="btn" ${dis(0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>` : ""}
+      ${fld ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>` : ""}
+      ${co ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>` : ""}
     </div>
   </div>
-  ${fld?`<div class="panel">
+  ${fld ? `<div class="panel">
     <h2>Close case</h2>
     <div class="btns" style="margin-top:0">
-      <label for="rc" class="sr-only">Resolution code</label>
-      <select id="rc"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
-      <label for="rn" class="sr-only">Resolution note</label>
+      <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
       <input id="rn" placeholder="Resolution note" maxlength="120">
       <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
     </div>
-  </div>`:""}
-  ${R==="NRW analyst"?`<div class="panel">
+  </div>` : ""}
+  ${R === "NRW analyst" ? `<div class="panel">
     <h2>Document a false positive</h2>
     <div class="btns" style="margin-top:0">
-      <label for="fpr" class="sr-only">False positive reason</label>
-      <select id="fpr"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
+      <select id="fpr" aria-label="False positive reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
       <button type="button" class="btn" ${dis(0)} data-act="fp" data-id="${esc(c.id)}">Mark false positive</button>
     </div>
-  </div>`:""}
+  </div>` : ""}
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
       <h2 style="margin:0">Audit history</h2>
-      <button type="button" class="btn ghost" data-export="${esc(c.id)}">Export audit JSON</button>
+      <a class="btn ghost" style="text-decoration:none" href="/api/cases/${encodeURIComponent(c.id)}/audit" download="${esc(c.id)}_audit.json">Export audit JSON</a>
     </div>
-    <ul class="log">${[...c.log].reverse().map(l=>`<li><time>${esc(l[0])}</time><span><b>${esc(l[1])}</b>: ${esc(l[2])}</span></li>`).join("")}</ul>
+    <ul class="log">${[...c.log].reverse().map(l => `<li><time>${esc(l[0])}</time><span><b>${esc(l[1])}</b>: ${esc(l[2])}</span></li>`).join("")}</ul>
   </div>`;
 }
 
-function system(cs){
-  const r=state.res;
-  const tog=(k,l)=>`<button type="button" class="btn ${r[k]?"":"ghost"}" data-res="${k}">${r[k]?"Restore: ":"Simulate: "}${esc(l)}</button>`;
-  const ingestBadge=state.scen==="C"?'<span class="pill warn">degraded</span>':'<span class="pill ok">healthy</span>';
+function systemView(d) {
+  const m = state.metrics || {};
+  const tog = (active, key, label) => `<button type="button" class="btn ${active ? "" : "ghost"}" data-res="${key}">${active ? "Restore: " : "Simulate: "}${esc(label)}</button>`;
+  const rej = d.rejected_ingest || [];
+  const logs = m.recent_logs || [];
+  const ingestBadge = d.degraded_mode ? '<span class="pill warn">degraded</span>' : '<span class="pill ok">healthy</span>';
+
   return `<div class="panel">
-    <h2>Resilience demo</h2>
-    <div class="btns" style="margin-top:0">${tog("model","model service down")}${tog("role","citizen-report role down")}</div>
+    <h2>Resilience controls (live backend triggers)</h2>
+    <div class="btns" style="margin-top:0">
+      ${tog(d.model_down, "model", "model service down")}
+      ${tog(d.role_down, "role", "citizen-report role down")}
+      ${tog(d.db_down, "db", "DB failure (read-only cache)")}
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Live CSV ingest &amp; schema validation</h2>
+    <div class="btns" style="margin-top:0">
+      <select id="csv-entity" aria-label="Entity type">
+        <option value="dma_metrics">dma_metrics</option>
+        <option value="citizen_reports">citizen_reports</option>
+        <option value="work_orders">work_orders</option>
+        <option value="pressure_events">pressure_events</option>
+      </select>
+      <input type="file" id="csv-file" accept=".csv">
+      <button type="button" class="btn" id="upload-csv-btn">Upload &amp; Validate</button>
+    </div>
+    ${state.ingestNote ? `<p class="note" style="color:var(--ink)"><b>${esc(state.ingestNote)}</b></p>` : ""}
+  </div>
+  <div class="panel">
+    <h2>Runtime observability (/metrics)</h2>
+    <div class="kv-grid">
+      <div class="kv-box"><b>${m.requests_total ?? 0}</b><span>HTTP Requests</span></div>
+      <div class="kv-box"><b>${m.latency_ms_p50 ?? 0} ms</b><span>p50 Latency</span></div>
+      <div class="kv-box"><b>${m.latency_ms_p95 ?? 0} ms</b><span>p95 Latency</span></div>
+      <div class="kv-box"><b>${m.ingest_rejected_total ?? rej.length}</b><span>Rejected Ingest Rows</span></div>
+    </div>
   </div>
   <div class="panel">
     <h2>Pressure &amp; ingest feeds ${ingestBadge}</h2>
-    ${cs.map(c=>`<div class="sig"><div><b>${esc(c.id)} · ${esc(c.area)}</b><span class="pill ${c.fi==="live"?"ok":c.fi.startsWith("stale")?"warn":"bad"}">${esc(c.fi.split(" · ")[0])}</span></div><p>${c.fi==="live"?"Receiving live readings":esc(c.fi)}</p></div>`).join("")}
+    ${d.cases.map(c => `<div class="sig"><div><b>${esc(c.id)} · ${esc(c.area)}</b><span class="pill ${c.feed === "live" ? "ok" : c.feed === "stale" ? "warn" : "bad"}">${esc(c.feed)}</span></div><p>${esc(c.fi)}</p></div>`).join("")}
   </div>
   <div class="panel">
-    <h2>Versions and data provenance</h2>
+    <h2>Versions &amp; data provenance</h2>
     <dl>
-      <dt>Ranker</dt><dd>${r.model?"fallback-rules v0.1 (active)":"impact-ranker v0.3"}</dd>
-      <dt>Fusion policy</dt><dd>fusion-policy v0.2</dd>
-      <dt>Ingest status</dt><dd>${state.scen==="C"?"degraded (pressure_feed_status.json)":"ok"}</dd>
-      <dt>Sources</dt><dd>dma_master, dma_metrics, citizen_reports, work_orders, pressure_events, critical_sites, crews, landmark_gazetteer</dd>
-      <dt>Baseline note</dt><dd>Original Data_Pack rows kept unchanged; extended multi-week baseline rows flagged generated</dd>
+      <dt>Model version</dt><dd>${esc(d.model_version)}</dd>
+      <dt>Policy version</dt><dd>${esc(d.policy_version)}</dd>
+      <dt>DB state</dt><dd>${d.db_degraded ? "degraded_cached (read-only)" : "sqlite ok"}</dd>
+      <dt>Provenance</dt><dd>Original Data_Pack rows kept verbatim; 46d extended baseline &amp; 32 OSM sites labelled</dd>
     </dl>
   </div>
   <div class="panel">
-    <h2>Rejected ingest (samples/invalid_ingest.csv)</h2>
-    <ul class="log">${INVALID_INGEST.map(x=>`<li><time>${esc(x[0])}</time><span>${esc(x[1])}</span></li>`).join("")}</ul>
+    <h2>Rejected ingest log (${rej.length} rows · PII-redacted)</h2>
+    <ul class="log">${rej.map(x => `<li><time>${esc(x.source_file)} #${x.row_index}</time><span><b>${esc(x.dma_id || "(blank)")}</b>: ${esc(x.error_reasons)}</span></li>`).join("")}</ul>
+  </div>
+  <div class="panel">
+    <h2>Recent structured JSON logs (PII-redacted)</h2>
+    <ul class="log">${[...logs].reverse().slice(0, 8).map(l => `<li><time>${esc((l.ts || "").slice(11, 19))}</time><span><code>${esc(JSON.stringify(l))}</code></span></li>`).join("")}</ul>
   </div>`;
 }
 
-function act(id,a){
-  const c=state.cases.find(x=>x.id===id),t=new Date().toISOString().slice(11,16),who=state.role;
-  const q=i=>{const e=document.getElementById(i);return e?e.value:"";};
-  if(a==="assign"){
-    const n=q("crew"),crewId=n.split(" (")[0];
-    const cr=state.crews.find(x=>x.id===crewId);
-    if(cr&&cr.status==="available"&&cr.jobs<cr.max){cr.jobs+=1;cr.on=id;if(cr.jobs>=cr.max)cr.status="busy";}
-    c.owner=n;c.status="Assigned";c.log.push([t,who,"Assigned to "+n]);
-    announce("Case "+id+" assigned to "+n);
+function render() {
+  syncControls();
+  const el = document.getElementById("view");
+  if (!state.data) {
+    el.innerHTML = `<div class="banner ${state.error ? "bad" : "info"}">${esc(state.error || "Loading live engine state...")}</div>`;
+    return;
   }
-  if(a==="ack"){c.status="Acknowledged";c.log.push([t,who,"Acknowledged"]);announce("Case "+id+" acknowledged");}
-  if(a==="escalate"){c.status="Escalated";c.log.push([t,who,"Escalated to NRW manager"]);announce("Case "+id+" escalated");}
-  if(a==="close"){
-    const rc=q("rc"),rn=q("rn").trim();
-    c.status="Closed";c.log.push([t,who,"Closed · "+rc+(rn?" · "+rn:"")]);
-    announce("Case "+id+" closed");
-  }
-  if(a==="fp"){c.status="False positive";c.log.push([t,who,"Marked false positive · "+q("fpr")]);announce("Case "+id+" marked false positive");}
-  render();
+  const d = state.data;
+  const c = d.cases.find(x => x.id === state.view.id) || d.cases[0];
+  crumbs(c);
+  const errBanner = state.error ? `<div class="banner bad">${esc(state.error)}</div>` : "";
+  if (state.view.n === "queue") el.innerHTML = errBanner + queueView(d);
+  else if (state.view.n === "map") { el.innerHTML = errBanner + mapView(d); if (state.mapMode === "leaflet") mountLeafletMap(d); }
+  else if (state.view.n === "case") el.innerHTML = errBanner + caseView(c, d);
+  else if (state.view.n === "signals") el.innerHTML = errBanner + signalsView(c, d);
+  else if (state.view.n === "system") el.innerHTML = errBanner + systemView(d);
+  else el.innerHTML = errBanner + workflowView(c, d);
 }
 
-function exportAudit(id){
-  const c=list().find(x=>x.id===id);
-  if(!c)return;
-  const payload={
-    dma_id:c.id,area:c.area,scenario:state.scen,
-    model_version:state.res.model?"fallback-rules v0.1":"impact-ranker v0.3",
-    policy_version:"fusion-policy v0.2",
-    status:c.status,owner:c.owner,confidence:c.conf,review_required:c.review,
-    audit_log:c.log.map(([ts,actor,action])=>({ts,actor,action}))
-  };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=`${c.id}_audit.json`;a.click();
-  URL.revokeObjectURL(url);
-  announce("Exported audit log for "+id);
-}
-
-document.addEventListener("click",e=>{
-  const btn=e.target.closest("button");
-  if(!btn)return;
-  if(btn.dataset.scen){state.scen=btn.dataset.scen;render();announce("Scenario "+SCEN[state.scen]+" selected");return;}
-  if(btn.dataset.go){go(btn.dataset.go,btn.dataset.id);return;}
-  if(btn.dataset.lang){state.lang=btn.dataset.lang;render();return;}
-  if(btn.dataset.act){act(btn.dataset.id,btn.dataset.act);return;}
-  if(btn.dataset.res){state.res[btn.dataset.res]=!state.res[btn.dataset.res];render();return;}
-  if(btn.dataset.export){exportAudit(btn.dataset.export);return;}
+document.addEventListener("click", e => {
+  if (e.target && e.target.id === "upload-csv-btn") { uploadCsvFile(); return; }
+  const btn = e.target.closest("[data-scen],[data-go],[data-lang],[data-act],[data-res],[data-mapmode]");
+  if (!btn) return;
+  if (btn.dataset.scen) { selectScenario(btn.dataset.scen); return; }
+  if (btn.dataset.go) { go(btn.dataset.go, btn.dataset.id || null); return; }
+  if (btn.dataset.lang) { state.lang = btn.dataset.lang; render(); return; }
+  if (btn.dataset.act) { triggerAction(btn.dataset.id, btn.dataset.act); return; }
+  if (btn.dataset.res) { toggleResilience(btn.dataset.res); return; }
+  if (btn.dataset.mapmode) { state.mapMode = btn.dataset.mapmode; render(); return; }
 });
 
-document.addEventListener("change",e=>{
-  if(e.target.id==="role-select"){
-    state.role=e.target.value;
-    if(state.view.n==="workflow"){render();}
-    announce("Role changed to "+state.role);
-  }
-  if(e.target.id==="q-filter"){
-    state.filter=e.target.value;
-    const cs=list(),visible=queueVisible(cs);
-    const titleEl=document.getElementById("q-title");
-    const rowsEl=document.getElementById("q-rows");
-    if(titleEl&&rowsEl){
-      titleEl.textContent=`Ranked queue (${visible.length} of ${cs.length} DMAs)`;
-      rowsEl.innerHTML=queueRowsHtml(cs,visible);
-    }else{
-      render();
-    }
-  }
+document.addEventListener("change", e => {
+  if (e.target.id === "role-select") { state.role = e.target.value; render(); announce("Role changed to " + state.role); }
+  if (e.target.id === "q-filter") { state.filter = e.target.value; render(); }
 });
 
-function syncHash(){
-  const h=location.hash.slice(1);
-  if(h==="map"||h==="system"||h==="queue"){state.view={n:h};return;}
-  const m=h.match(/^(case|signals|workflow)-(.+)$/);
-  if(m&&state.cases.some(x=>x.id==="DMA-"+m[2])){state.view={n:m[1],id:"DMA-"+m[2]};return;}
-  state.view={n:"queue"};
+function syncHash() {
+  const h = location.hash.slice(1);
+  if (h === "map" || h === "system" || h === "queue") { state.view = { n: h, id: null }; return; }
+  const m = h.match(/^(case|signals|workflow)-(.+)$/);
+  if (m) { state.view = { n: m[1], id: "DMA-" + m[2] }; return; }
+  state.view = { n: "queue", id: null };
 }
+
 initStaticControls();
 syncHash();
-window.addEventListener("hashchange",()=>{syncHash();render();});
-render();
+window.addEventListener("hashchange", () => { syncHash(); render(); });
+loadAll();
 </script>
 </body>
 </html>

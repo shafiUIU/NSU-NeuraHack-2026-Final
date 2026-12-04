@@ -8,6 +8,8 @@ rows with PII redaction), and produces UI-ready ranked queue JSON.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -148,33 +150,65 @@ class WaterLossEngine:
         self._log_event("baseline_loaded", {"metrics_rows": len(self.metrics_df), "rejected_rows": len(self.rejected_ingest)})
         return base_state
 
-    def ingest_csv_path(self, csv_path: Path, entity_name: str, source_name: str | None = None) -> dict[str, int]:
-        """Validate and ingest any CSV file into the live state, logging rejections."""
-        raw = ic.read_raw_csv_rows(csv_path)
-        src = source_name or csv_path.name
+    def ingest_csv_path(self, csv_path: Path, entity_name: str, source_name: str | None = None) -> dict[str, Any]:
+        """Read a CSV file from disk and delegate to ingest_csv_text."""
+        text = csv_path.read_text(encoding="utf-8-sig")
+        return self.ingest_csv_text(text, entity_name=entity_name, source_name=source_name or csv_path.name)
+
+    def ingest_csv_text(self, csv_text: str, entity_name: str, source_name: str = "upload.csv") -> dict[str, Any]:
+        """Validate raw CSV text against JSON schema and update live engine state."""
+        if entity_name not in self.validators:
+            raise ValueError(f"Unsupported entity '{entity_name}'")
+        reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")))
+        raw = list(reader)
         props = set(self.validators[entity_name].schema["properties"].keys())
         clean_in = [{k: v for k, v in r.items() if k in props} for r in raw]
-        res = ic.validate_table(clean_in, entity_name, self.validators[entity_name], src, self.valid_dma_ids)
+        res = ic.validate_table(clean_in, entity_name, self.validators[entity_name], source_name, self.valid_dma_ids)
 
         if res.rejected_records:
             self.rejected_ingest.extend(res.rejected_records)
-            self._log_event("ingest_rejected", {"source": src, "rejected": len(res.rejected_records)})
+            self._log_event("ingest_rejected", {"source": source_name, "entity": entity_name, "rejected": len(res.rejected_records)})
 
         if res.valid_records:
             new_df = pd.DataFrame(res.valid_records)
+            if "data_origin" not in new_df.columns:
+                new_df["data_origin"] = f"ingest:{source_name}"
             if entity_name == "dma_metrics":
-                if "data_origin" not in new_df.columns:
-                    new_df["data_origin"] = f"ingest:{src}"
                 merged = pd.concat([self.metrics_df, ic.enrich_metrics_frame(new_df)], ignore_index=True)
                 self.metrics_df = merged.drop_duplicates(subset=["dma_id", "ts"], keep="last").reset_index(drop=True)
             elif entity_name == "citizen_reports":
-                if "data_origin" not in new_df.columns:
-                    new_df["data_origin"] = f"ingest:{src}"
                 merged = pd.concat([self.reports_df, new_df], ignore_index=True)
                 self.reports_df = merged.drop_duplicates(subset=["report_id"], keep="last").reset_index(drop=True)
-            self._log_event("ingest_accepted", {"source": src, "entity": entity_name, "accepted": len(res.valid_records)})
+            elif entity_name == "work_orders":
+                merged = pd.concat([self.work_orders_df, new_df], ignore_index=True)
+                self.work_orders_df = merged.drop_duplicates(subset=["wo_id"], keep="last").reset_index(drop=True)
+            elif entity_name == "pressure_events":
+                merged = pd.concat([self.pressure_events_df, new_df], ignore_index=True)
+                self.pressure_events_df = merged.drop_duplicates(subset=["event_id"], keep="last").reset_index(drop=True)
+            self._log_event("ingest_accepted", {"source": source_name, "entity": entity_name, "accepted": len(res.valid_records)})
 
-        return {"accepted": len(res.valid_records), "rejected": len(res.rejected_records)}
+        return {
+            "source": source_name,
+            "entity": entity_name,
+            "accepted": len(res.valid_records),
+            "rejected": len(res.rejected_records),
+            "rejected_details": res.rejected_records,
+        }
+
+    def ingest_json_payload(self, payload: dict[str, Any], payload_type: str, source_name: str = "upload.json") -> dict[str, Any]:
+        """Validate and apply JSON overlays (pressure_feed_status or work_order_update)."""
+        if payload_type == "pressure_feed_status":
+            self.validators["pressure_feed_status"].validate(payload)
+            self.feed_status_payload = payload
+            self.reference_ts = "2025-12-01T18:00:00Z"
+            self._log_event("feed_status_updated", {"source": source_name, "status": payload.get("global_ingest_status")})
+            return {"source": source_name, "entity": payload_type, "accepted": 1, "rejected": 0}
+        if payload_type == "work_order_update":
+            merged_wo, audit_ev = ic.apply_scenario_e_update(self.work_orders_df, payload, self.validators["work_order_update"])
+            self.work_orders_df = merged_wo
+            self._log_event("work_order_merged", audit_ev)
+            return {"source": source_name, "entity": payload_type, "accepted": 1, "rejected": 0, "audit": audit_ev}
+        raise ValueError(f"Unsupported JSON payload_type '{payload_type}'")
 
     def replay_scenario(self, scenario_id: str, model_down: bool = False, role_down: bool = False) -> dict[str, Any]:
         """Reset to baseline cleanly and apply Scenario A, B, C, D, or E overlay."""
