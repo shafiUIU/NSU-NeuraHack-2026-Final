@@ -46,7 +46,7 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 | **2. Clean-machine deploy & CI** | Verified | [`Dockerfile`](Dockerfile), [`docker-compose.yml`](docker-compose.yml), [`requirements.txt`](requirements.txt), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) |
 | **3. Architecture diagram** | Verified | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) + [`docs/architecture.png`](docs/architecture.png) |
 | **4. ≥3 AI roles & zero-leakage validation** | Verified | 4 roles in [`backend/engine/roles/`](backend/engine/roles/) + [`docs/INTELLIGENCE_VALIDATION.md`](docs/INTELLIGENCE_VALIDATION.md) (`ROC-AUC 0.9483` unseen temporal split) |
-| **5. Operator UI (queue, map, cases, EN/বাংলা)** | Verified | Queue, Role switcher, Leaflet+OSM / Offline SVG map (`8` polygons, `37` sites, live citizen markers), EN & বাংলা (`Hind Siliguri`) alerts |
+| **5. Operator UI (queue, roles, map, cases, EN/বাংলা)** | Verified | Opening `#role-gate` + bottom floating `#role-dock` (`Coordinator`, `Crew lead`, `NRW analyst`), `Queue`, top-nav `Why this rank`, `Leaflet+OSM` / `Offline SVG` map (`8` polygons, `37` sites, landmark citizen markers), titled `Evidence`, EN & বাংলা (`Hind Siliguri`) alerts, crew constraints (`409`) |
 | **6. Data note & Responsible design** | Verified | [`docs/DATA_NOTE.md`](docs/DATA_NOTE.md) + [`docs/RESPONSIBLE_DESIGN.md`](docs/RESPONSIBLE_DESIGN.md) |
 | **7. Observability (`/health`, `/metrics`, logs)** | Verified | [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md) + PII-redacted JSON event stream |
 | **8. Resilience (`model_down`, `role_down`, `db_down`, B/C, `invalid_ingest`)** | Verified | Fallback rule ranker (`v0.1`), 3-role gap surfacing, `503` cached read-only DB mode, `6/6` invalid CSV rejection |
@@ -137,6 +137,12 @@ Full stage-by-stage walkthrough: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - **Role 4 — Impact Ranker + Fallback ([`impact_ranker.py`](backend/engine/roles/impact_ranker.py)):** `LGBMClassifier` leak risk (`30%`) blended with multi-criteria impact weights (`70%`: night-flow `30%`, reports `20%`, critical sites `20%`, WO age `15%`, SLA `15%`) and `crews.csv` night capacity—switching automatically to deterministic `fallback-rules v0.1` (`night 60% + critical 40%`) when `model_down=True`.
 - **Fusion Policy Layer ([`fusion.py`](backend/engine/fusion.py)):** Adjudicates conflicts, freezes rank order on Scenario **C** sensor outages, emits confidence caps + `review_required`, generates evidence-bound **English & বাংলা** operator alerts, and feeds human-owned SQLite workflows ([`backend/app/db.py`](backend/app/db.py)).
 
+### 3 Strictly Separated Operator Roles (`#role-gate` + Floating `#role-dock`)
+Starts on a 3-card role chooser (`#role-gate`, skipped on direct hash deep-links) synced with a fixed middle-bottom floating dock (`#role-dock`), enforcing strict per-role visibility and `HTTP 409` crew/state guards:
+- **Control-room coordinator (`Coordinator`):** Sees `#1–#8` ranked priorities, `Crews tonight` slot capacity (`CREW-N1` `2` acoustic slots, `CREW-N2` `1` excavation slot), **`Fits tonight's crew`** badges, and full **Assign / Acknowledge / Escalate / Close case** controls (`409` blocks off-shift day crews, capacity overflow, billing artifacts, and excavation under `review_required`).
+- **Field crew lead (`Crew lead`):** Assigned field cases surface first (**`Assigned to field`**), every queue card displays a **`Next step:`** inspection instruction, fleet dispatch controls hide, and Case focuses on **Acknowledge** and **Close case**.
+- **NRW analyst (`NRW analyst`):** Every queue card displays a **`Caveat / check:`** warning (billing glitches, stale/offline sensors, attribution notes), top-nav **`Why this rank`** highlights signal conflicts, and Case replaces dispatch controls with **Document a false positive** (`/api/cases/{dma_id}/fp`).
+
 ### Scenario Replay Summary (UI Bar, API, or CLI)
 | Scenario | Focus DMA | Expected Behavior Verified Live |
 |---|---|---|
@@ -163,7 +169,7 @@ curl -X POST http://127.0.0.1:8000/api/resilience -H "Content-Type: application/
 ## 5. Tests, Training, Benchmarks & Documentation Index
 
 ```bash
-# Re-train models on strict pre-2025-11-28 history (zero ground_truth_tag leakage)
+# Re-train IsolationForest, LogisticRegression & LightGBM (strict unseen evaluation, zero leakage)
 python backend/engine/train.py
 
 # Run full unit & API integration suite (16 tests)
@@ -182,4 +188,6 @@ python load_test/run_load_test.py
 - Concurrent HTTP load-test report (`0%` error rate): [`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)
 - Automated GitHub Actions CI pipeline: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 - 4-minute judge demonstration runbook (Section 14 aligned): [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
-- Complete non-technical walkthrough & minute-level technical reference: [`docs/REHEARSAL_WALKTHROUGH.md`](docs/REHEARSAL_WALKTHROUGH.md)
+- Plain-English non-technical system overview: [`docs/NON_TECHNICAL_OVERVIEW.md`](docs/NON_TECHNICAL_OVERVIEW.md)
+- Plain-language judge pitch cheat sheet (Word): [`docs/Judge_Pitch_Sosta_WASA_by_ResooL.docx`](docs/Judge_Pitch_Sosta_WASA_by_ResooL.docx)
+- Complete walkthrough & technical guide (architecture rationale, 3 roles, model choices, navigation, Part 2 reference): [`docs/REHEARSAL_WALKTHROUGH.md`](docs/REHEARSAL_WALKTHROUGH.md) · PDF export: [`docs/WASA-ResooL.pdf`](docs/WASA-ResooL.pdf)
