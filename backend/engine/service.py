@@ -254,6 +254,7 @@ class WaterLossEngine:
             feed_status_payload=self.feed_status_payload,
             reference_ts=self.reference_ts,
             artifact=self.artifacts.get("hydraulic"),
+            reading_ts_map={did: t.reading_ts for did, t in temporal.items()},
         )
         nlp = None
         nlp_recent_df = pd.DataFrame()

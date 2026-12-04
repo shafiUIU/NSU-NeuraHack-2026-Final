@@ -58,7 +58,9 @@ def test_scenario_c_degraded_freeze_and_confidence_caps() -> None:
     gul = next(c for c in out["cases"] if c["id"] == "DMA-GUL-014")
     mdp = next(c for c in out["cases"] if c["id"] == "DMA-MDP-007")
     assert gul["feed"] == "stale" and gul["conf"] <= 0.45 and gul["frozen"] is True and gul["review"] is True
+    assert "2025-12-01 00:00 UTC" in gul["fi"] and "18:00 UTC" in gul["fi"]
     assert mdp["feed"] == "offline" and mdp["conf"] <= 0.30 and mdp["frozen"] is True and mdp["review"] is True
+    assert "2025-12-01 00:00 UTC" in mdp["fi"]
 
 
 def test_scenario_d_combined_heat_and_leak_narrative() -> None:

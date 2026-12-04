@@ -37,7 +37,7 @@
 | Step | Action in UI | Speaking Cue |
 |---|---|---|
 | 1 | Click **`B · Report flood`** in the top scenario bar. | **Person 1:** *"Now we replay Scenario B: a social-media and hotline burst hits Dhanmondi."* |
-| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** (Point out **`Dhaka weather & rainfall context`** `0.0 mm dry spell`), then click **`Why this rank` (`Signals and fusion`)**. | **Person 2:** *"Our Citizen NLP role deduplicates 10 multi-lingual Bangla, English, and Banglish reposts into semantic clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat, and Open-Meteo confirms `0.0 mm` 7-day rainfall so surface complaints aren't monsoon flooding."* |
+| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** (Point out **`Dhaka weather & rainfall context`** `0.0 mm dry spell`), then click **`Why this rank` (`Signals and fusion`)**. | **Person 2:** *"Our Citizen NLP role deduplicates 11 recent posts (10 burst + 1 baseline) around Dhanmondi 27 across Bangla, English, and Banglish into 3 distinct clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat, and Open-Meteo confirms `0.0 mm` 7-day rainfall so surface complaints aren't monsoon flooding."* |
 | 3 | Point to **`Confidence 38%`**, **`Review required`** badge, and click **`বাংলা`** in **`Operator alert (evidence-bound)`**. | **Person 2:** *"Instead of dispatching excavation crews blindly on viral noise, the Fusion policy flags the cross-role conflict, caps confidence at 38%, mandates `Review required`, and outputs a verify-first acoustic check in both English and evidence-bound বাংলা."* |
 
 ---
@@ -47,7 +47,7 @@
 | Step | Action in UI | Speaking Cue |
 |---|---|---|
 | 1 | Click **`C · Stale pressure`** in the top bar. Stay on **`Queue`** and point out **`DMA-GUL-014`** and **`DMA-MDP-007`**. | **Person 1:** *"Next, Scenario C replays `pressure_feed_status.json` where field pressure sensors degrade mid-shift."* |
-| 2 | Open **`System status`** → **`Pressure & ingest feeds`**, pointing to `SNS-GUL-14A` (`stale`) and `SNS-MDP-007B` (`offline`). | **Person 2:** *"Look at the hard safety response: `DMA-GUL-014` drops to a `35%` confidence cap (`14:32 UTC` preserved) and `DMA-MDP-007` drops to `25%` (`10:05 UTC` preserved), both with `Rank frozen` and `Review required`. Stale feeds never invent high certainty or overwrite original sensor timestamps."* |
+| 2 | Open **`System status`** → **`Pressure & ingest feeds`**, pointing to `SNS-GUL-14A` (`stale`) and `SNS-MDP-007B` (`offline`). | **Person 2:** *"Look at the hard safety response: `DMA-GUL-014` drops to a `35%` confidence cap (`metric obs 2025-12-01 00:00 UTC retained`, `last live 14:32 UTC`, `overlay 18:00 UTC`) and `DMA-MDP-007` drops to `25%` (`10:05 UTC` last live), both with `Rank frozen` and `Review required`. Stale feeds never invent high certainty or overwrite original observation timestamps."* |
 
 ---
 
@@ -68,7 +68,7 @@
 |---|---|---|
 | 1 | Click **`System status`** and scroll to **`Rejected ingest log (6 rows · PII-redacted)`**. | **Person 1:** *"On startup—and on any live CSV or JSON upload right above—`invalid_ingest.csv` is schema-validated against Draft 2020-12: all 6 malformed rows are rejected cleanly with phones, emails, and complaint bodies PII-redacted."* |
 | 2 | Toggle **`Simulate: model service down`** → show fallback ranker → restore.<br>Toggle **`Simulate: citizen-report role down`** → restore.<br>Toggle **`Simulate: DB failure (read-only cache)`** → point out `degraded_cached (read-only)` & `503` write block → **Restore**. | **Person 1:** *"Each failure mode degrades safely: `model_down` swaps in our deterministic rule ranker (`fallback-rules v0.1`), `role_down` fuses the 3 healthy roles with an explicit gap note, and `db_down` freezes mutations cleanly with `503` while serving cached reads."* |
-| 3 | Show **`Runtime observability (/metrics)`** tiles + **`Recent structured JSON logs`**, then briefly show [`docs/LOAD_TEST.md`](LOAD_TEST.md) and [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). | **Person 1 & Person 2:** *"Our `/health` and `/metrics` endpoints track latency and errors live. Under concurrent load testing (`load_test/run_load_test.py`), `GET /api/state` achieved `472.1 RPS` (`p50 = 40.13 ms`, `p95 = 53.71 ms`, `0%` errors) and CI automates both unit tests and `docker compose` smoke verification."* |
+| 3 | Show **`Runtime observability (/metrics)`** tiles + **`Recent structured JSON logs`**, then briefly show [`docs/LOAD_TEST.md`](LOAD_TEST.md) and [`.github/workflows/ci.yml`](../.github/workflows/ci.yml). | **Person 1 & Person 2:** *"Our `/health` and `/metrics` endpoints track latency and errors live. Under concurrent load testing (`load_test/run_load_test.py`), `GET /api/state` achieved `456.6 RPS` (`p50 = 41.32 ms`, `p95 = 53.69 ms`, `0%` errors) and CI automates both unit tests and `docker compose` smoke verification."* |
 
 ---
 

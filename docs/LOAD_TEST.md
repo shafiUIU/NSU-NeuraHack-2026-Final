@@ -5,10 +5,10 @@ Measured using [`load_test/run_load_test.py`](../load_test/run_load_test.py) (`h
 ## Workload Results
 | Endpoint Path | Requests | Concurrency | Duration (s) | RPS | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Errors (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `GET /api/state (prioritization queue)` | 200 | 20 | 0.424 | 472.1 | 40.13 | 53.71 | 65.16 | 70.45 | 0 (0.0%) |
-| `GET /health (liveness probe)` | 100 | 20 | 0.153 | 654.8 | 21.05 | 56.46 | 85.74 | 94.0 | 0 (0.0%) |
-| `POST /api/scenarios/B/replay (full 4-role + NLP recompute)` | 12 | 3 | 11.448 | 1.0 | 2818.28 | 3027.19 | 3031.87 | 3033.04 | 0 (0.0%) |
-| `POST /api/ingest/csv_text (invalid_ingest schema rejection)` | 20 | 5 | 6.228 | 3.2 | 1553.16 | 1592.93 | 1598.7 | 1600.14 | 0 (0.0%) |
+| `GET /api/state (prioritization queue)` | 200 | 20 | 0.438 | 456.6 | 41.32 | 53.69 | 66.28 | 68.65 | 0 (0.0%) |
+| `GET /health (liveness probe)` | 100 | 20 | 0.191 | 524.1 | 27.78 | 85.78 | 120.93 | 161.4 | 0 (0.0%) |
+| `POST /api/scenarios/B/replay (full 4-role + NLP recompute)` | 12 | 3 | 11.869 | 1.0 | 2966.47 | 3047.75 | 3065.23 | 3069.61 | 0 (0.0%) |
+| `POST /api/ingest/csv_text (invalid_ingest schema rejection)` | 20 | 5 | 6.303 | 3.2 | 1541.48 | 1723.79 | 1728.53 | 1729.72 | 0 (0.0%) |
 
 ## Key Takeaways
 - **Zero HTTP 4xx/5xx errors (`0%` error rate)** across all concurrent read, replay, and schema-rejection workloads.

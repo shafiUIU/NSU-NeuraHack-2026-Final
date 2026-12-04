@@ -2,7 +2,7 @@
 
 *Prepared for NSUCEC NeuraHack 2026 Final (`NSU-NeuraHack-2026-Final`)*  
 *Reproducible pipeline:* [`notebooks/01_clean_and_generate_datasets.ipynb`](notebooks/01_clean_and_generate_datasets.ipynb)  
-*Shared modules:* [`src/ingest_cleaner.py`](src/ingest_cleaner.py), [`src/dataset_generator.py`](src/dataset_generator.py)
+*Shared modules:* [`backend/engine/ingest.py`](backend/engine/ingest.py), [`src/dataset_generator.py`](src/dataset_generator.py)
 
 ---
 

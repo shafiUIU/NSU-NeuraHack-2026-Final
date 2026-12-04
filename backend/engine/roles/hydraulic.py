@@ -58,6 +58,7 @@ def evaluate_hydraulic_role(
     feed_status_payload: dict[str, Any] | None = None,
     reference_ts: str = "2025-12-01T18:00:00Z",
     artifact: dict[str, Any] | None = None,
+    reading_ts_map: dict[str, str] | None = None,
 ) -> dict[str, HydraulicSignal]:
     """Compute hydraulic/backlog stress and feed health per DMA."""
     ref_dt = parse_utc_timestamp(reference_ts)
@@ -157,17 +158,20 @@ def evaluate_hydraulic_role(
         # Build concise feed status string & status pill
         ov_flag_str = "|".join(overlay_flags_map.get(did, []))
         flag_suffix = f" ({ov_flag_str})" if ov_flag_str else ""
+        obs_raw = (reading_ts_map or {}).get(did)
+        obs_txt = f"{obs_raw[:10]} {obs_raw[11:16]} UTC" if obs_raw and len(obs_raw) >= 16 else "unknown"
         if feed_status == "stale":
             ltime = (last_live_at or "")[11:16] + " UTC" if last_live_at else "unknown"
             otime = (ov_ts or "")[11:16] + " UTC" if ov_ts else "overlay"
-            fi_text = f"stale · last live {ltime} · overlay {otime}{flag_suffix}"
+            fi_text = f"stale · metric obs {obs_txt} retained · last live {ltime} · overlay {otime}{flag_suffix}"
             pill, tag = "bad", "stale"
-            detail = f"Sensor {sensor_id or did} stale ({ltime}){flag_suffix}; retaining last known readings"
+            detail = f"Sensor {sensor_id or did} stale ({ltime}){flag_suffix}; retaining metric obs {obs_txt}"
         elif feed_status == "offline":
             ltime = (last_live_at or "")[11:16] + " UTC" if last_live_at else "unknown"
-            fi_text = f"offline · last live {ltime}{flag_suffix} · no recent telemetry"
+            otime = (ov_ts or "")[11:16] + " UTC" if ov_ts else "overlay"
+            fi_text = f"offline · metric obs {obs_txt} retained · last live {ltime} · overlay {otime}{flag_suffix} · no recent telemetry"
             pill, tag = "bad", "offline"
-            detail = f"Sensor {sensor_id or did} offline ({ltime}){flag_suffix}; live hydraulic role unavailable"
+            detail = f"Sensor {sensor_id or did} offline ({ltime}){flag_suffix}; retaining metric obs {obs_txt}"
         elif pe_cnt > 0:
             fi_text = "live" if not last_live_at else f"live · last live {last_live_at[11:16]} UTC ({sensor_id})"
             pill = "ok" if (pe_max_sev >= 2 or open_cnt > 0) else "warn"
