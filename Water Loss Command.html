@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Loss Command</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--ink:#1e2a2e;--mute:#6a7478;--line:#e8e6e1;--acc:#0a6c85;--accbg:#e6f0f0;color-scheme:light;--ok:#1d7a4d;--okbg:#e2f3ea;--warn:#a86a00;--warnbg:#fbefd5;--bad:#b3362b;--badbg:#fae3e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root[data-never]{color-scheme:dark;--bg:#0f1a1f;--card:#17262d;--ink:#e6f0f3;--mute:#93a9b2;--line:#2a3d46;--acc:#5ec2dc;--accbg:#18363f;--ok:#62d097;--okbg:#17352a;--warn:#f0b64f;--warnbg:#3a2e14;--bad:#f28b80;--badbg:#3d1f1c}}
+:root[data-never]{color-scheme:dark;--bg:#0f1a1f;--card:#17262d;--ink:#e6f0f3;--mute:#93a9b2;--line:#2a3d46;--acc:#5ec2dc;--accbg:#18363f;--ok:#62d097;--okbg:#17352a;--warn:#f0b64f;--warnbg:#3a2e14;--bad:#f28b80;--badbg:#3d1f1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;flex-direction:column;gap:14px;margin-bottom:4px}
+h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.seg{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;align-self:flex-start;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{white-space:nowrap;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 12px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+
+button:focus-visible,.row:focus-visible,.tile:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mute);margin:18px 0 14px;align-items:center}
+.crumbs button{background:none;border:0;padding:0;font:inherit;color:var(--acc);cursor:pointer;text-decoration:underline}
+.banner{border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px;border:1px solid}
+.banner.warn{background:var(--warnbg);border-color:var(--warn);color:var(--ink)}
+.banner.info{background:var(--accbg);border-color:var(--acc)}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.row:hover{border-color:var(--acc)}
+.rk{font-size:22px;font-weight:700;color:var(--acc);text-align:center}
+.row h3{margin:0;font-size:17px}
+.row p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.neu{background:var(--accbg);color:var(--acc)}
+.right{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:var(--acc)}
+.tile b{display:block;font-size:16px;margin-bottom:4px}
+.tile span{color:var(--mute);font-size:14px}
+.bar{display:grid;grid-template-columns:200px 1fr 36px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i u{display:block;height:100%;background:var(--acc)}
+.sig{border-top:1px solid var(--line);padding:12px 0}
+.sig:first-of-type{border-top:0}
+.sig div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sig p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+
+.btn.ghost{background:none;color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+select{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:70px 1fr;gap:10px}
+.log li:first-child{border-top:0}
+.log time{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.lang{display:inline-flex;gap:4px;margin-bottom:8px}
+.lang button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);padding:3px 10px;border-radius:99px;cursor:pointer}
+.lang button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin-top:8px}input{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:200px}
+@media (max-width:520px){dl{grid-template-columns:1fr}.bar{grid-template-columns:100px 1fr 40px}.row{grid-template-columns:28px 1fr}.right{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
+:root{--bg:#f9f8f5;--card:#fff;--ink:#1c2528;--mute:#667276;--line:#e6e4de;--acc:#0e6479;--accbg:#e4eef0;--ok:#2d6a4b;--okbg:#e5efe8;--warn:#85590f;--warnbg:#f7edd6;--bad:#a23a31;--badbg:#f6e3df}
+body{font-family:'IBM Plex Sans','Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1{font-size:26px;font-weight:600}
+.panel h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.row h3{font-size:16px;font-weight:600}
+.row p,.tile span,.sig p{line-height:1.45}
+.rk,.bar span:last-child,.pill{font-variant-numeric:tabular-nums}
+.rk{width:32px;height:32px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-size:15px;font-weight:600}
+.pill{font-size:12px;font-weight:600;padding:3px 10px}
+.row,.panel,.tile{box-shadow:0 1px 2px rgba(28,37,40,.05);transition:border-color .15s,box-shadow .15s}
+.row:hover,.tile:hover{border-color:#b7ced3;box-shadow:0 3px 10px rgba(28,37,40,.08)}
+.seg{background:#efede8;border-color:transparent}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.btn{border-radius:8px}
+.btn.ghost{background:#fff;color:var(--acc);border-color:#c6d5d8}
+select,input{border-color:#d9d7d0;background:#fff;color:var(--ink)}
+.banner{border:1px solid var(--line);border-left-width:4px;background:var(--card);color:var(--ink)}
+.banner.warn{background:var(--warnbg);border-color:#ecdcb4;border-left-color:var(--warn)}
+.banner.info{background:var(--accbg);border-color:#cfe1e5;border-left-color:var(--acc)}
+.bar i{background:#ebe9e3}
+dt{font-weight:500}
+.log time,.crumbs{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Water Loss Command</h1>
+      
+    </div>
+    <div class="seg" id="scen" role="group" aria-label="Scenario"></div>
+  </header>
+  <div class="ctl" id="ctl"></div>
+  <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+  <main id="view"></main>
+</div>
+<script>
+const SCEN={base:"Live",A:"A · Billing spike",B:"B · Report flood",C:"C · Stale pressure",D:"D · Heat + leak",E:"E · Case closure"};
+const W={night:.30,reports:.20,wo:.15,critical:.20,sla:.15};
+const FL={night:"Night-flow uplift",reports:"Citizen reports",wo:"Work-order age",critical:"Critical sites nearby",sla:"SLA pressure"};
+const BASE=[
+{id:"DMA-GUL-014",area:"Gulshan",pattern:"Night-flow uplift + report cluster",f:{night:82,reports:70,wo:75,critical:90,sla:60},conf:.72,feed:"live",
+ ev:["Night flow +18% vs 28-day baseline (generated history)","7 reports in 6 h, 5 distinct after dedup","WO-8831 open 13 days","Clinic within 400 m"],
+ impact:"Suspected loss 42–55 kL/day; clinic nearby",next:"Acoustic crew: verify before excavation",caveat:"Pressure feed delayed 45 min",
+ sig:[["Temporal anomaly","Night flow above baseline (CUSUM alarm)","ok","agrees"],["Hydraulic stress","Pressure slightly low at evening peak","ok","agrees"],["Citizen reports","7 reports, landmark mapped to this DMA","ok","agrees"],["Impact ranker","High: clinic + SLA breach in 2 days","ok","agrees"]],
+ alt:["Billing artifact: rejected, apparent loss is positive","Demand surge: unlikely, weekday pattern normal","DMA boundary issue: not excluded, needs survey"],
+ bn:"DMA-GUL-014 এলাকায় রাতের পানির প্রবাহ স্বাভাবিকের চেয়ে ১৮% বেশি এবং ৬ ঘণ্টায় ৭টি অভিযোগ এসেছে। চাপের তথ্য ৪৫ মিনিট দেরিতে আসছে, তাই আস্থা মাঝারি। পরবর্তী ধাপ: মাঠ দল পাঠিয়ে শব্দ শনাক্তকারী যন্ত্রে যাচাই করা।",
+ owner:"Rahim (Night crew A)",status:"Acknowledged",log:[["09:10","System","Case opened from fused signals"],["09:22","Coordinator","Assigned to Rahim (Night crew A)"],["09:31","Rahim","Acknowledged, en route for acoustic check"]]},
+{id:"DMA-MDP-007",area:"Mohammadpur",pattern:"Billing artifact suspected",f:{night:35,reports:40,wo:30,critical:45,sla:30},conf:.64,feed:"live",
+ ev:["Metered use up, inflow flat","Apparent loss negative (artifact signature)","Flag: billing_batch"],
+ impact:"Low physical-loss risk; metering review",next:"NRW analyst: confirm billing batch, no crew needed",caveat:"Not a leak signature",
+ sig:[["Temporal anomaly","Spike only on metered side","warn","partial"],["Hydraulic stress","Pressure normal","ok","agrees"],["Citizen reports","2 reports, no cluster","ok","agrees"],["Impact ranker","Low impact","ok","agrees"]],
+ alt:["Physical leak: unlikely, inflow unchanged","Meter fault: possible, analyst to check"],
+ bn:"DMA-MDP-007 এলাকায় বিলিং ব্যাচের কারণে ব্যবহার বেড়েছে বলে মনে হচ্ছে, লিকের লক্ষণ নেই। বিশ্লেষক যাচাই করবেন।",
+ owner:"Unassigned",status:"New",log:[["08:40","System","Case opened as data-artifact candidate"]]},
+{id:"DMA-DHN-003",area:"Dhanmondi",pattern:"Work-order backlog + pressure stress",f:{night:48,reports:35,wo:88,critical:55,sla:80},conf:.80,feed:"live",
+ ev:["WO open 21 days, past SLA","Evening pressure dips repeat","Night flow +6% vs baseline"],
+ impact:"Moderate loss; SLA breach risk",next:"Schedule pressure logger and review open work order",caveat:"Small night-flow change, treat as early warning",
+ sig:[["Temporal anomaly","Mild uplift, below alarm","warn","partial"],["Hydraulic stress","Repeated low-pressure events","ok","agrees"],["Citizen reports","3 reports, scattered","ok","agrees"],["Impact ranker","Moderate, SLA driven","ok","agrees"]],
+ alt:["Demand growth: plausible","Leak on aged main: plausible, verify"],
+ bn:"DMA-DHN-003 এলাকায় কাজের আদেশ ২১ দিন ধরে খোলা এবং সন্ধ্যায় চাপ কমছে। আগাম সতর্কতা হিসেবে যাচাই করুন।",
+ owner:"Unassigned",status:"New",log:[["08:55","System","Case opened"]]}
+];
+const state={scen:"base",view:{n:"queue"},cases:JSON.parse(JSON.stringify(BASE)),lang:"en",role:"Coordinator",res:{model:false,role:false}};const CAP=1;
+const CREW=["Rahim (Night crew A)","Sumi (Day crew B)","Karim (Acoustic team)"];
+
+function derived(c){
+  const k=JSON.parse(JSON.stringify(c)),s=state.scen;
+  k.review=false;k.badges=[];k.banner=null;
+  if(s==="B"&&k.id==="DMA-GUL-014"){
+    k.f.reports=95;k.f.night=30;k.conf=.38;k.pattern="Report-driven suspicion";
+    k.ev=["34 reports in 2 h, about 6 distinct after dedup","DMA metrics flat (night flow +1%)","Several posts repeat one rumor"];
+    k.next="Verify first: send one check crew, no excavation";k.caveat="Reports spike while SCADA is flat; hydraulic confidence lowered";
+    k.sig=[["Temporal anomaly","Flat, no alarm","bad","conflicts"],["Hydraulic stress","Pressure normal","bad","conflicts"],["Citizen reports","Flood of near-duplicates","warn","strong but weak evidence"],["Impact ranker","Medium: clinic nearby","ok","agrees"]];
+    k.alt=["Real leak below sensor resolution: possible","Viral rumor: likely","Single-source cluster: likely"];
+  }
+  if(s==="C"){
+    if(k.id==="DMA-GUL-014"){k.feed="stale";k.conf=.35;k.caveat="Pressure feed stale since 14:32 UTC, rank frozen";k.sig[1]=["Hydraulic stress","Last known reading only (14:32 UTC)","bad","stale"]}
+    if(k.id==="DMA-MDP-007"){k.feed="offline";k.conf=.25;k.caveat="Pressure sensor offline, no live hydraulic evidence";k.sig[1]=["Hydraulic stress","No data: role unavailable","bad","offline"]}
+  }
+  if(s==="A"&&k.id==="DMA-MDP-007"){k.f.night=76;k.conf=.52;k.pattern="Consumption spike: billing artifact likely";k.ev=["Metered use +22%, inflow flat","Apparent loss negative (artifact signature, not a leak)","Flag: billing_batch"];k.next="Analyst: confirm the billing batch before any crew goes out";k.caveat="Looks like a leak on one signal only; confidence lowered";k.alt=["Physical leak: unlikely, inflow unchanged","Meter fault: possible"];k.sig=[["Temporal anomaly","Jump on the metered side only","warn","spike"],["Hydraulic stress","Pressure normal","bad","conflicts"],["Citizen reports","No cluster","bad","conflicts"],["Impact ranker","Low once artifact is considered","ok","agrees"]];k.review=true}
+if(s==="D"&&k.id==="DMA-DHN-003"){k.f.night=80;k.f.reports=60;k.conf=.62;k.pattern="Heat demand + suspected leak";k.ev=["38°C day, demand +12% across the DMA","Night flow +14% vs baseline, about 8 points explained by heat demand","Repeated evening pressure dips; WO open 21 days"];k.narr="Two causes overlap. Heat-driven demand explains part of the uplift, but a night-time remainder persists and points to a suspected leak that needs verification.";k.next="Acoustic survey on the older main; keep demand context in the report";k.caveat="The cause split is an estimate";k.alt=["Demand only: rejected, night uplift remains","Leak only: rejected, demand effect is visible"]}
+if(s==="E"&&k.id==="DMA-GUL-014"){k.f={night:15,reports:10,wo:0,critical:90,sla:0};k.conf=.86;k.pattern="Closed: metrics back to baseline";k.ev=["WO-8831 closed 08:40 UTC","Night flow back within 3% of baseline","Reports stopped after repair"];k.next="Monitor for 72 h; reopen if night flow rises again";k.caveat="Resolution code LEAK_REPAIRED";k.status="Closed";k.log.push(["08:40","Crew lead","WO-8831 closed · LEAK_REPAIRED · owner kept: "+k.owner],["09:05","System","New metrics ingested, rank refreshed"])}
+if(s==="C"&&k.id==="DMA-GUL-014")k.fi="stale · last live 14:32 UTC · last reading 14:30 UTC";
+if(s==="C"&&k.id==="DMA-MDP-007")k.fi="offline · last live 11:05 UTC · no recent readings";
+if(state.res.role){k.f.reports=0;k.conf=Math.max(.1,k.conf-.12);k.gap="Citizen-report role is down. Ranked from the remaining roles.";k.sig=k.sig.filter(x=>x[0]!=="Citizen reports").concat([["Citizen reports","Role unavailable","bad","down"]])}
+if(state.res.model){k.fallback=true;k.conf=Math.min(k.conf,.4);k.caveat="Model service down: rule-based fallback ranker, manual review needed"}
+k.fi=k.fi||"live";
+if(k.feed!=="live"||k.conf<.5||k.fallback)k.review=true;
+  k.score=k.fallback?Math.round(.6*k.f.night+.4*k.f.critical):Math.round(Object.keys(W).reduce((a,x)=>a+W[x]*k.f[x],0));
+  return k;
+}
+const list=()=>{const cs=state.cases.map(derived);if(state.scen==="C"){const s=state.scen;state.scen="base";const o=state.cases.map(derived).sort((a,b)=>b.score-a.score).map(x=>x.id);state.scen=s;cs.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));cs.forEach(c=>c.frozen=true)}else cs.sort((a,b)=>((a.status==="Closed"||a.status==="False positive")-(b.status==="Closed"||b.status==="False positive"))||b.score-a.score);return cs};
+const pct=x=>Math.round(x*100)+"%";
+const bd=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const bnAlert=c=>c.status==="Closed"?`${c.id} (${c.area}) এলাকার কেসটি বন্ধ করা হয়েছে। পর্যবেক্ষণ চলবে।`:`${c.id} (${c.area}) এলাকায় পানির সন্দেহজনক ক্ষতির লক্ষণ আছে, যাচাই প্রয়োজন। আস্থা ${bd(pct(c.conf))}।${c.fi!=="live"?" চাপের তথ্য পুরনো বা অনুপস্থিত, তাই আস্থা কম।":""}${c.review?" মানুষের পর্যালোচনা ছাড়া কোনো দল পাঠানো হবে না।":" দল পাঠানোর সিদ্ধান্ত সমন্বয়কারী নেবেন।"}`;
+const cpill=c=>`<span class="pill ${c.conf>=.65?'ok':c.conf>=.45?'warn':'bad'}">Confidence ${pct(c.conf)}</span>`;
+const spill=s=>`<span class="pill neu">${s}</span>`;
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+
+function go(n,id){state.view={n,id};location.hash=n+(id?"-"+id.replace("DMA-",""):"");render();window.scrollTo(0,0)}
+function crumbs(c){
+  const v=state.view,out=[`<button onclick="go('queue')">Queue</button>`];
+  if(v.n!=="queue"&&v.n!=="system"){out.push("›",`<button onclick="go('case','${c.id}')">${c.id}</button>`)}
+  if(v.n==="system")out.push("›","System status");if(v.n==="signals")out.push("›","Signals and fusion");
+  if(v.n==="workflow")out.push("›","Ownership and audit");
+  if(v.n==="case")out[out.length-1]=c.id;
+  document.getElementById("crumbs").innerHTML=out.join(" ");
+}
+function render(){
+  document.getElementById("ctl").innerHTML=`<label>Role <select onchange="state.role=this.value;render()">${["Coordinator","Crew lead","NRW analyst"].map(r=>`<option ${state.role===r?"selected":""}>${r}</option>`).join("")}</select></label><button class="btn ghost" onclick="go('system')">System status</button>`;document.getElementById("scen").innerHTML=Object.entries(SCEN).map(([k,l])=>`<button aria-pressed="${state.scen===k}" onclick="setScen('${k}')">${l}</button>`).join("");
+  const v=state.view,cs=list(),c=cs.find(x=>x.id===v.id);
+  crumbs(c);
+  const el=document.getElementById("view");
+  if(v.n==="queue")el.innerHTML=queue(cs);
+  else if(v.n==="case")el.innerHTML=caseView(c,cs);
+  else if(v.n==="signals")el.innerHTML=signals(c);
+  else if(v.n==="system")el.innerHTML=system();else el.innerHTML=workflow(c);
+}
+function setScen(s){state.scen=s;render()}
+function queue(cs){
+ const T={base:["info","Click a row to see why it ranks here."],A:["warn","<b>A · Billing spike.</b> Metered use jumped but inflow did not. The item rises in rank but is flagged as a probable data artifact, not a leak."],B:["warn","<b>B · Report flood.</b> Many near-duplicate reports with flat metrics. The top item is verify-first, not confirmed."],C:["warn","<b>C · Degraded mode.</b> Pressure data is stale or offline for 2 of 3 areas. Ranks are frozen at the last good run and confidence is lowered."],D:["info","<b>D · Heat + leak.</b> Demand and a suspected leak overlap in one area. Open the case for the multi-cause narrative."],E:["info","<b>E · Case closure.</b> GUL-014 was closed with its owner kept. Metrics normalized and the ranking refreshed."]}[state.scen];
+ let b=state.scen==="base"?"":`<div class="banner ${T[0]}">${T[1]}</div>`;
+ if(state.res.model)b+=`<div class="banner warn"><b>Fallback ranker active.</b> Model service is down; ranking uses night flow and critical sites only. Every item needs manual review.</div>`;
+ if(state.res.role)b+=`<div class="banner warn"><b>One role down.</b> Citizen reports are unavailable; the remaining roles are fused and confidence is lowered.</div>`;
+ b+=`<div class="panel"><b>Crews tonight</b><br><span style="color:var(--mute);font-size:14px">Karim (acoustic team): free · Rahim (night crew A): busy on GUL-014 · Sumi (day crew B): off shift. Capacity: ${CAP} crew slot.</span></div>`;
+ return b+cs.map((c,i)=>{const top=Object.keys(W).sort((a,b)=>c.f[b]-c.f[a]).slice(0,2).map(k=>FL[k]+" "+c.f[k]).join(" · ");
+  return `<button class="row" onclick="go('case','${c.id}')"><div class="rk">${i+1}</div><div><h3>${c.id} · ${c.area}</h3><p>${c.pattern}</p><p>Top factors: ${top}</p>${c.fi!=="live"?`<p>Pressure ${c.fi}</p>`:""}</div><div class="right">${cpill(c)}${c.review?'<span class="pill bad">Review required</span>':spill(c.status)}${c.status!=="Closed"&&c.status!=="False positive"&&i<CAP&&!c.review?`<span class="pill ok">Fits tonight's crew</span>`:""}${c.frozen&&c.fi!=="live"?'<span class="pill warn">Rank frozen 14:32 UTC</span>':""}</div></button>`}).join("");
+}
+function workflow(c){
+ const R=state.role,closed=c.status==="Closed"||c.status==="False positive",newc=c.owner==="Unassigned",co=R==="Coordinator",fld=R!=="NRW analyst";
+ const dis=x=>closed||x?"disabled":"";
+ const opts=CREW.map(n=>`<option>${n}</option>`).join("");
+ return `<div class="panel"><h2>Owner and status</h2><dl><dt>Owner</dt><dd>${c.owner}</dd><dt>Status</dt><dd>${spill(c.status)}</dd><dt>Next step</dt><dd>${c.next}</dd></dl>
+  ${c.review?'<div class="banner warn" style="margin:12px 0 0">Review required: assignment is a manual choice, nothing is sent automatically.</div>':''}
+  
+  <div class="btns">${co?`<select id="crew" aria-label="Crew">${opts}</select><button class="btn" ${dis(0)} onclick="act('${c.id}','assign')">Assign</button>`:""}
+  ${fld?`<button class="btn ghost" ${dis(newc)} onclick="act('${c.id}','ack')">Acknowledge</button>`:""}
+  ${co?`<button class="btn ghost" ${dis(newc)} onclick="act('${c.id}','escalate')">Escalate</button>`:""}</div></div>
+  ${fld?`<div class="panel"><h2>Close case</h2><div class="btns" style="margin-top:0"><select id="rc" aria-label="Resolution code"><option>LEAK_REPAIRED</option><option>NO_LEAK_FOUND</option><option>DATA_ARTIFACT</option></select><input id="rn" placeholder="Resolution note" maxlength="120"><button class="btn" ${dis(newc)} onclick="act('${c.id}','close')">Close case</button></div></div>`:""}
+  ${R==="NRW analyst"?`<div class="panel"><h2>Document a false positive</h2><div class="btns" style="margin-top:0"><select id="fpr" aria-label="Reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select><button class="btn" ${dis(0)} onclick="act('${c.id}','fp')">Mark false positive</button></div></div>`:""}
+  <div class="panel"><h2>Audit history</h2><ul class="log">${[...c.log].reverse().map(l=>`<li><time>${l[0]}</time><span><b>${l[1]}</b>: ${l[2]}</span></li>`).join("")}</ul></div>`;
+}
+function act(id,a){
+ const c=state.cases.find(x=>x.id===id),t=new Date().toISOString().slice(11,16),who=state.role,q=i=>{const e=document.getElementById(i);return e?e.value:""};
+ if(a==="assign"){const n=q("crew");c.owner=n;c.status="Assigned";c.log.push([t,who,"Assigned to "+n])}
+ if(a==="ack"){c.status="Acknowledged";c.log.push([t,who,"Acknowledged"])}
+ if(a==="escalate"){c.status="Escalated";c.log.push([t,who,"Escalated to NRW manager"])}
+ if(a==="close"){c.status="Closed";c.log.push([t,who,"Closed · "+q("rc")+(q("rn")?" · "+esc(q("rn")):"")])}
+ if(a==="fp"){c.status="False positive";c.log.push([t,who,"Marked false positive · "+q("fpr")])}
+ render();
+}
+function system(){
+ const cs=list(),r=state.res;
+ const tog=(k,l)=>`<button class="btn ${r[k]?"":"ghost"}" onclick="state.res.${k}=!state.res.${k};render()">${r[k]?"Restore: ":"Simulate: "}${l}</button>`;
+ return `<div class="panel"><h2>Resilience demo</h2><div class="btns">${tog("model","model service down")}${tog("role","citizen-report role down")}</div></div>
+ <div class="panel"><h2>Pressure feeds</h2>${cs.map(c=>`<div class="sig"><div><b>${c.id}</b><span class="pill ${c.fi==="live"?"ok":c.fi.startsWith("stale")?"warn":"bad"}">${c.fi.split(" · ")[0]}</span></div><p>${c.fi==="live"?"Receiving live readings":c.fi}</p></div>`).join("")}</div>
+ <div class="panel"><h2>Versions and data</h2><dl><dt>Ranker</dt><dd>${r.model?"fallback-rules v0.1 (active)":"impact-ranker v0.3-demo"}</dd><dt>Fusion policy</dt><dd>fusion-policy v0.2</dd><dt>Sources</dt><dd>DMA metrics, citizen reports, work orders, pressure status</dd><dt>History</dt><dd>Original rows kept as provided; extended baseline rows flagged generated</dd></dl></div>
+ <div class="panel"><h2>Rejected ingest</h2><ul class="log"><li><time>row 3</time><span>Invalid timestamp, rejected and logged</span></li><li><time>row 7</time><span>DMA ID not in master list, rejected and logged</span></li><li><time>row 9</time><span>Negative inflow value, rejected and logged</span></li></ul></div>`;
+}
+
+function queueOld(cs){
+  let b="";
+  if(state.scen==="C")b=`<div class="banner warn"><b>Degraded mode.</b> Pressure data is stale or offline for 2 of 3 areas. Ranks use last known readings and confidence is lowered.</div>`;
+  if(state.scen==="B")b=`<div class="banner warn"><b>Report flood.</b> Many near-duplicate reports with flat metrics. The top item is marked verify-first, not confirmed.</div>`;
+  if(state.scen==="base")b=`<div class="banner info">Click a row to see why it is ranked here. One night crew free tonight.</div>`;
+  return b+cs.map((c,i)=>`<button class="row" onclick="go('case','${c.id}')"><div class="rk">${i+1}</div><div><h3>${c.id} · ${c.area}</h3><p>${c.pattern}</p></div><div class="right">${cpill(c)}${c.review?'<span class="pill bad">Review required</span>':spill(c.status)}</div></button>`).join("")
+   +`<p class="note">Rank score blends night flow, reports, work-order age, critical sites and SLA. Suspected loss only; humans decide every dispatch.</p>`;
+}
+function caseView(c,cs){
+  const rank=cs.findIndex(x=>x.id===c.id)+1;
+  const alert=state.lang==="en"
+   ?`${c.status==="Closed"?"Case update":"Suspected loss"} in ${c.area} (${c.id}): ${c.ev[0]}. ${c.caveat}. Confidence ${pct(c.conf)}. Next step: ${c.next}.`
+   :(state.scen==="base"&&!state.res.model&&!state.res.role&&c.status!=="Closed"?c.bn:bnAlert(c));
+  return `<div class="panel"><h2>Rank #${rank} · ${c.pattern}</h2>
+  <p style="margin:0 0 12px">${cpill(c)} ${c.review?'<span class="pill bad">Review required: no auto-dispatch</span>':''} ${c.feed!=="live"?`<span class="pill warn">Pressure feed ${c.feed}</span>`:''}</p>
+  <dl><dt>Evidence</dt><dd>${c.ev.map(e=>"• "+esc(e)).join("<br>")}</dd><dt>Impact</dt><dd>${c.impact}</dd><dt>Next step</dt><dd><b>${c.next}</b></dd><dt>Caveat</dt><dd>${c.caveat}</dd><dt>Pressure feed</dt><dd>${c.fi}</dd>${c.narr?`<dt>Narrative</dt><dd>${c.narr}</dd>`:""}${c.gap?`<dt>Gap</dt><dd>${c.gap}</dd>`:""}<dt>Owner</dt><dd>${c.owner} · ${c.status}</dd></dl></div>
+  <div class="panel"><h2>Operator alert</h2><div class="lang"><button aria-pressed="${state.lang==="en"}" onclick="state.lang='en';render()">English</button><button aria-pressed="${state.lang==="bn"}" onclick="state.lang='bn';render()">বাংলা</button></div><p style="margin:0">${alert}</p></div>
+  <div class="tiles"><button class="tile" onclick="go('signals','${c.id}')"><b>Why this rank</b><span>Four signal roles, where they agree or conflict, alternatives considered</span></button>
+  <button class="tile" onclick="go('workflow','${c.id}')"><b>Ownership and audit</b><span>Assign, acknowledge, escalate, close, with history</span></button></div>`;
+}
+function signals(c){
+  const bars=Object.keys(W).map(k=>`<div class="bar"><span>${FL[k]} (${Math.round(W[k]*100)}%)</span><i><u style="width:${c.f[k]}%"></u></i><span>${c.f[k]}</span></div>`).join("");
+  const sg=c.sig.map(s=>`<div class="sig"><div><b>${s[0]}</b><span class="pill ${s[2]}">${s[3]}</span></div><p>${s[1]}</p></div>`).join("");
+  return `<div class="panel"><h2>Ranking factors · score ${c.score}</h2>${bars}</div>
+  <div class="panel"><h2>Signal roles</h2>${sg}</div>
+  <div class="panel"><h2>Fusion decision</h2><p style="margin:0 0 8px">${c.review?"Confidence capped at "+pct(c.conf)+" and routed to human review because signals conflict or data is stale or missing.":"Signals broadly agree. Confidence "+pct(c.conf)+"; dispatch still needs a coordinator."}</p>
+  <b style="font-size:15px">Alternatives considered</b><br>${c.alt.map(a=>"• "+esc(a)).join("<br>")}
+  <p class="note">Humans still decide: whether to send a crew, and whether to excavate after verification.</p></div>`;
+}
+function workflowOld(c){
+  const raw=state.cases.find(x=>x.id===c.id);
+  const closed=raw.status==="Closed",newc=raw.owner==="Unassigned";
+  const opts=CREW.map(n=>`<option>${n}</option>`).join("");
+  return `<div class="panel"><h2>Owner and status</h2><dl><dt>Owner</dt><dd>${raw.owner}</dd><dt>Status</dt><dd>${spill(raw.status)}</dd><dt>Next step</dt><dd>${c.next}</dd></dl>
+  ${c.review?'<div class="banner warn" style="margin:12px 0 0">Review required: assignment is a manual choice, nothing is sent automatically.</div>':''}
+  <div class="btns"><select id="crew" aria-label="Crew">${opts}</select>
+  <button class="btn" ${closed?"disabled":""} onclick="act('${c.id}','assign')">Assign</button>
+  <button class="btn ghost" ${closed||newc?"disabled":""} onclick="act('${c.id}','ack')">Acknowledge</button>
+  <button class="btn ghost" ${closed||newc?"disabled":""} onclick="act('${c.id}','escalate')">Escalate</button>
+  <button class="btn ghost" ${closed||newc?"disabled":""} onclick="act('${c.id}','close')">Close</button></div></div>
+  <div class="panel"><h2>Audit history</h2><ul class="log">${[...raw.log].reverse().map(l=>`<li><time>${l[0]}</time><span><b>${l[1]}</b>: ${l[2]}</span></li>`).join("")}</ul></div>`;
+}
+function actOld(id,a){
+  const c=state.cases.find(x=>x.id===id),t=new Date().toISOString().slice(11,16);
+  if(a==="assign"){const n=document.getElementById("crew").value;c.owner=n;c.status="Assigned";c.log.push([t,"Coordinator","Assigned to "+n])}
+  if(a==="ack"){c.status="Acknowledged";c.log.push([t,c.owner.split(" ")[0],"Acknowledged"])}
+  if(a==="escalate"){c.status="Escalated";c.log.push([t,"Coordinator","Escalated to NRW manager"])}
+  if(a==="close"){c.status="Closed";c.log.push([t,c.owner.split(" ")[0],"Closed with resolution note"])}
+  render();
+}
+const h=location.hash.slice(1);
+if(h){const m=h.match(/^(case|signals|workflow)-(.+)$/);if(m&&state.cases.some(x=>x.id==="DMA-"+m[2]))state.view={n:m[1],id:"DMA-"+m[2]}}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);const m=h.match(/^(case|signals|workflow)-(.+)$/);state.view=h==="system"?{n:"system"}:m&&state.cases.some(x=>x.id==="DMA-"+m[2])?{n:m[1],id:"DMA-"+m[2]}:{n:"queue"};render()});
+render();
+</script>
+</body>
+</html>
