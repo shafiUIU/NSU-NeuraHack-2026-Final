@@ -1,7 +1,5 @@
 # Water Loss & Leak Prioritization Command Platform — Architecture
 
-> Drop your exported PNG diagram into this folder as `architecture.png` (`docs/architecture.png`).
-
 ![Architecture Diagram](./architecture.png)
 
 ---

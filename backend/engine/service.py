@@ -256,8 +256,9 @@ class WaterLossEngine:
             artifact=self.artifacts.get("hydraulic"),
         )
         nlp = None
+        nlp_recent_df = pd.DataFrame()
         if not role_down:
-            nlp, _ = evaluate_citizen_nlp_role(
+            nlp, nlp_recent_df = evaluate_citizen_nlp_role(
                 dma_ids,
                 self.reports_df,
                 self.gazetteer_df,
@@ -309,6 +310,25 @@ class WaterLossEngine:
                 }
             )
 
+        report_points = []
+        if not nlp_recent_df.empty:
+            pts = nlp_recent_df.dropna(subset=["lat_resolved", "lon_resolved"])
+            for _, pr in pts.iterrows():
+                report_points.append(
+                    {
+                        "report_id": str(pr["report_id"]),
+                        "dma_id": ic.clean_nullable_str(pr.get("resolved_dma_id")),
+                        "lat": round(float(pr["lat_resolved"]), 4),
+                        "lon": round(float(pr["lon_resolved"]), 4),
+                        "channel": str(pr["channel"]),
+                        "lang": str(pr.get("detected_language", pr.get("language", ""))),
+                        "landmark": ic.clean_nullable_str(pr.get("landmark_clean")),
+                        "cluster_id": str(pr["dedup_cluster_id"]),
+                        "cluster_size": int(pr["cluster_size"]),
+                        "coords_imputed": bool(pr.get("coords_imputed", False)),
+                    }
+                )
+
         return {
             "scenario": self.current_scenario,
             "global_ingest_status": (self.feed_status_payload or {}).get("global_ingest_status", "ok"),
@@ -316,6 +336,7 @@ class WaterLossEngine:
             "cases": cases,
             "crews": crews_out,
             "critical_sites": self.critical_sites_df.to_dict(orient="records"),
+            "report_points": report_points,
             "boundaries": self.boundaries_geojson,
             "rejected_ingest": self.rejected_ingest,
             "structured_events": self.structured_events[-30:],

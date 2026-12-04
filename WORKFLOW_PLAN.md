@@ -1,93 +1,79 @@
-# Two-Person Build Division — Water Loss Command Platform
+# Two-Person Build Division & Remaining Work — Water Loss Command Platform
 
-A flexible split so both of you can build in parallel in separate Antigravity sessions without stepping on each other's files, while covering **every required & recommended deliverable** from Section 13 of the problem statement.
+*Updated at Final Day Checkpoint — core build, ML/NLP engine, FastAPI backend, UI, docs, and load test code are implemented; below tracks completed items and divides all remaining verification, container testing, cleanup, and demo prep cleanly between both team members.*
 
 ---
 
-## Deliverables Ownership (Section 13 Checklist)
+## Current Status — Section 13 Deliverables
 
-| # | Deliverable (from PDF Section 13) | Owner | Output / Artifact |
+| # | Deliverable (from PDF Section 13) | Current Status | Repo Artifact |
 |---|---|---|---|
-| 1 | Working end-to-end application | **Shared** | His `backend/engine/` plugged into your `backend/app/` + `frontend/` |
-| 2 | Setup & deployment instructions (dependencies, how to run) | **You** (+ his engine deps) | `README.md`, `Dockerfile`, `docker-compose.yml` (`docker compose up`) |
-| 3 | Architecture diagram (`ingest → roles → fusion → app → monitoring`) | **You** (he reviews `roles → fusion`) | `docs/ARCHITECTURE.md` |
-| 4 | Evidence for ≥3 intelligence roles & validation approach | **Him** | `docs/INTELLIGENCE_VALIDATION.md` + `tests/` (`holdout_injection.csv`, A–E) |
-| 5 | Operator UI (queue and/or map, cases, explanations) | **You** | `frontend/Water Loss Command.html` (Queue, Ward map, Case, Signals, Workflow) |
-| 6a | Data note (extended history, assumptions, limitations) | **Him** | `docs/DATA_NOTE.md` |
-| 6b | Responsible-design note (human review boundaries, safe wording) | **You** | `docs/RESPONSIBLE_DESIGN.md` |
-| 7 | Observability evidence (metrics / logs / dashboards) | **You** (he emits engine events) | `/health`, `/metrics`, PII-redacted structured logs + screenshots/samples in `docs/OBSERVABILITY.md` |
-| 8 | Resilience demonstration | **Shared** | **Him:** fallback ranker, role-down fusion, Scenario C degraded mode, `invalid_ingest` reject · **You:** DB cache fallback + API/UI resilience demo |
-| 9 | Load-test method and results | **You** | `load_test/` script + `docs/LOAD_TEST.md` (concurrency, latency, errors) |
-| 10 | Live demonstration ready (rehearse **B** & **C** + Section 14 checklist) | **Shared** | Both verify live replay of Scenarios B & C, case flow, resilience, and load evidence |
-| *Rec.* | Automated ingest tests | **Him** | `tests/test_ingest.py` (`invalid_ingest.csv` + schemas) |
-| *Rec.* | `model_version` / `policy_version` in API | **Shared** | Returned by his engine, exposed in your API + `System status` |
-| *Rec.* | Case audit export | **You** | API endpoint + `Export audit JSON` in UI |
+| 1 | Working end-to-end application | **Built (needs browser + Docker E2E test)** | `backend/engine/` + `backend/app/` + `Water Loss Command.html` |
+| 2 | Setup & deployment instructions | **Built (Docker build untested locally)** | `README.md`, `Dockerfile`, `docker-compose.yml`, `requirements.txt` |
+| 3 | Architecture diagram (`ingest → roles → fusion → app → monitoring`) | **Done** | `docs/ARCHITECTURE.md` + `docs/architecture.png` |
+| 4 | Evidence for ≥3 intelligence roles & validation approach | **Done (`15/15` tests passing)** | `backend/engine/train.py`, `tests/`, `docs/INTELLIGENCE_VALIDATION.md` |
+| 5 | Operator UI (queue + map + cases + explanations) | **Built (needs browser UI click-through)** | `Water Loss Command.html` (Queue, Leaflet+OSM / SVG map, Case, Signals, Workflow, System) |
+| 6a | Data note (extended history, external sources, limitations) | **Done** | `docs/DATA_NOTE.md`, `data/extended/`, `notebooks/01_clean_and_generate_datasets.ipynb` |
+| 6b | Responsible-design note | **Done** | `docs/RESPONSIBLE_DESIGN.md` |
+| 7 | Observability evidence (`/health`, `/metrics`, JSON logs) | **Built (refresh after latest UI/API edits)** | `docs/OBSERVABILITY.md`, `/health`, `/metrics` |
+| 8 | Resilience demonstration (`model_down`, `role_down`, `db_down`, Scenario C, `invalid_ingest`) | **Verified via API tests (needs UI demo check)** | `POST /api/resilience`, `backend/app/db.py`, `backend/engine/fusion.py` |
+| 9 | Load-test method and results | **Ran prior to `report_points` edit (needs 30s re-run)** | `load_test/run_load_test.py` → `docs/LOAD_TEST.md` |
+| 10 | Live demonstration ready (Section 14 checklist) | **Remaining** | Joint live walkthrough of Scenarios **B** & **C** |
+| *Rec.* | Automated ingest & API tests | **Done (`15/15` passing)** | `tests/test_ingest.py`, `tests/test_roles_and_scenarios.py`, `tests/test_api.py` |
+| *Rec.* | `model_version` / `policy_version` in API | **Done** | `impact-ranker-lgbm v1.0` + `fusion-policy v1.0` |
+| *Rec.* | Case audit export | **Done** | `GET /api/cases/{dma_id}/audit` + UI `Export audit JSON` |
 
 ---
 
-## What You Should Build (App, API, Map, Deploy, Observability & Load Test)
+## Remaining Work Split (From 12:51 PM to Demo)
 
-You own everything from the API outward, the UI/Map, deployment, observability, load testing, and operational/governance docs:
+### Person 1 (Afnan) — Container Build, Visual Browser QA & Map/Tiles Check
 
-1. **Backend API, Persistence & Case Workflow (`backend/app/`)**
-   - Build a lightweight API server (e.g., FastAPI + SQLite) storing cases, crew assignments (`crews.csv`), and audit history.
-   - Expose endpoints for:
-     - Ranked queue + `model_version` / `policy_version` + feed status.
-     - Scenario replay (`base`, `A`–`E`) and ingest (calling his `backend/engine/`).
-     - Case transitions: `assign`, `acknowledge`, `escalate`, `close`, `false_positive` (preserving owner, updating crew capacity, logging audit events) + **case audit export**.
-     - Resilience toggles (`model_down`, `role_down`) and an **in-memory cached snapshot fallback** if the DB fails (degraded read-only mode).
+1. **Docker Clean-Machine Verification (Priority #1)**
+   - Pull latest `main` once Person 2 pushes.
+   - Run `docker compose up --build` on your machine (Docker is not available on Person 2's Windows laptop).
+   - Verify container starts cleanly in CPU mode (`WATERLOSS_PREFER_GPU=0`), passes Docker `HEALTHCHECK`, and serves `http://localhost:8000/`.
+   - Run quick curl checks: `curl http://localhost:8000/health` and `curl http://localhost:8000/metrics`.
 
-2. **Operator UI & Interactive Ward Map (`frontend/`)**
-   - Wire [Water Loss Command.html](file:///Users/afnanmehmud/Documents/NSU-NeuraHack-2026-Final/Water%20Loss%20Command.html) to your API instead of hardcoded JS objects.
-   - Finalize `Role` behavior per [UI_NOTES.md](file:///Users/afnanmehmud/Documents/NSU-NeuraHack-2026-Final/UI_NOTES.md).
-   - Upgrade **Ward map** to interactive **Leaflet + OpenStreetMap** (clickable `dma_boundaries.geojson` polygons, DMA centroids, `critical_sites.csv`, and report markers), keeping the offline SVG as fallback.
+2. **Interactive Browser UI & Map Verification (`http://localhost:8000/`)**
+   - Visually test **Queue + Role Switcher** (`Coordinator` / `Crew lead` / `NRW analyst`) across desktop & mobile widths.
+   - Visually verify **Ward map**: Leaflet + OpenStreetMap tiles load, all `8/8` polygons, `37` critical sites, and citizen report markers appear, popups open each case cleanly, and **Offline SVG** toggle renders cleanly if tiles fail.
+   - Visually verify **বাংলা alert** script rendering (`Hind Siliguri` font) and **Export audit JSON** file download (`*_audit.json`).
+   - Verify duplicate root docs cleanup decision if desired (`architecture/` mirror & `README_Afnan.md`).
 
-3. **Deployment, Observability & Load Testing (`deploy/`, `load_test/`)**
-   - **Deliverable #2:** `Dockerfile` + `docker-compose.yml` (`docker compose up` launches app + loads `Data_Pack/`) + `README.md` setup/run/health instructions.
-   - **Deliverable #7:** `/health`, `/metrics` (or Prometheus/JSON counters + latency), structured JSON logs (API, ingest, fusion, case events) with **PII redacted**, plus saved observability evidence (`docs/OBSERVABILITY.md` or screenshots/log excerpts).
-   - **Deliverable #9:** Load-test one documented API path (e.g., `GET /api/queue` or `POST /api/ingest`) at modest concurrency and write `docs/LOAD_TEST.md` with method, concurrency, `p50`/`p95` latency, and error rate.
-
-4. **Architecture & Responsible-Design Docs (`docs/`)**
-   - **Deliverable #3:** `docs/ARCHITECTURE.md` with the end-to-end diagram (`ingest → roles → fusion → app → monitoring`).
-   - **Deliverable #6b:** `docs/RESPONSIBLE_DESIGN.md` covering human-in-the-loop review boundaries, no auto-dispatch/billing/valves, safe wording, PII redaction, and false-positive safeguards.
+3. **Live Demo Ownership (UI + Deploy Walkthrough)**
+   - Prepare to drive the browser & terminal showing `docker compose up`, `/health`, `/metrics`, **Ward map**, and **Case workflow (`Assign → Ack → Close`)**.
 
 ---
 
-## What He Should Build (Data, Ingest, Intelligence Roles, Fusion & Validation)
+### Person 2 (Shafiul) — Git Sync, Refreshed Benchmarks, Validation & Resilience QA
 
-He owns `Data_Pack/` ingestion, extending history, the ML/NLP/statistical roles, fusion policy, resilience at the model/ingest layer, and validation evidence:
+1. **Commit, Push & Repo Hygiene (Priority #1 — Unblocks Person 1)**
+   - Push latest verified changes (`docs/architecture.png`, `docs/ARCHITECTURE.md`, `README.md`, `Water Loss Command.html`, `backend/engine/service.py`, `tests/test_api.py`) so Person 1 has the exact final state.
+   - Remove redundant root `DATA_NOTE.md` only if both agree `docs/DATA_NOTE.md` is the canonical copy (otherwise keep synchronized).
 
-1. **Extend Baseline Data & Data Note (`docs/DATA_NOTE.md`)**
-   - **Deliverable #6a:** Extend `dma_metrics.csv` into a multi-week baseline for all 8 DMAs, keeping original rows untouched and clearly marking generated rows. Document generation logic, assumptions, false-positive patterns, and limitations in `docs/DATA_NOTE.md`.
+2. **Refresh Post-Edit Benchmarks & CLI Checks (`~2 minutes`)**
+   - Re-run `python load_test/run_load_test.py` against the updated server (`report_points` + `/api/ingest/json`) so `docs/LOAD_TEST.md` and `docs/OBSERVABILITY.md` reflect the exact final build.
+   - Re-run `python tests/run_tests.py` (`15/15`) and test CLI scenario commands (`python -m backend.engine.service --scenario B` and `--scenario C`).
+   - *(Optional)* Soften LGBM regularization in `backend/engine/train.py` if smoother risk probability calibration is desired; keep zero `ground_truth_tag` leakage verified.
 
-2. **Schema-Validated Ingest & Scenario Replay (`backend/engine/`)**
-   - Validate all `Data_Pack/samples/` files against `Data_Pack/schemas/*.json`.
-   - Handle data quirks in code: pipe-split `data_quality_flags`, literal `"null"` `assignee_role`, missing `dma_id_hint`, mislabelled `language` (`en` on Banglish), and exclude `ground_truth_tag` from runtime ranking.
-   - Reject & log `samples/invalid_ingest.csv` (with PII redacted in logs).
-   - Implement replay for **Scenarios A–E** (plus a documented CLI or API ingest hook), especially:
-     - **Scenario B:** Burst reports + flat metrics.
-     - **Scenario C:** Apply `pressure_feed_status.json` flags while retaining last-known readings and original timestamps.
-     - **Scenario E:** Merge `work_order_update.json` by `wo_id`, preserve owner, ingest normalizing metrics.
+3. **Live Browser / API Resilience & Upload QA**
+   - Test uploading `Data_Pack/samples/invalid_ingest.csv` (`accepted=0, rejected=6`) and `Data_Pack/scenarios/scenario_c_stale_pressure/pressure_feed_status.json` live via **System status → Upload & Validate**.
+   - Test clicking all 3 resilience toggles (`model_down`, `role_down`, `db_down`) and verify write actions (`Assign`/`Close`) return `503` cleanly with the read-only banner.
 
-3. **4 Distinct Intelligence Roles (`backend/engine/roles/`)**
-   - **Temporal / NRW anomaly:** Baseline / CUSUM / rolling check on `night_flow_kl_h` + apparent loss (`inflow_kl - metered_consumption_kl`) to catch leaks vs `billing_batch` negative apparent loss vs heat demand.
-   - **Hydraulic / stress:** Combine `pressure_events.csv`, open `work_orders.csv` age/SLA remaining, and sensor freshness (`live` / `stale` / `offline`).
-   - **Citizen reports NLP:** Normalize Bangla / English / Banglish (ignoring wrong `language` labels), resolve landmarks via `landmark_gazetteer.csv` (flagging ambiguous ones like `"Mirpur"` alone for review), and deduplicate/cluster bursts (`duplicate_of` + TF-IDF similarity).
-   - **Impact ranker + Fallback ranker:** Combine signals with `critical_sites.csv` and `crews.csv` limits; include a deterministic rule-based **fallback ranker** when `model_down=True` (**Deliverable #8**).
-
-4. **Fusion Policy, Explanations & Validation Evidence (`tests/`, `docs/`)**
-   - Combine all active roles into a single ranked outcome; handle conflicts (`verify-first` on Scenario B), stale/offline feeds (freeze rank + cap confidence on Scenario C), multi-cause overlap (Scenario D), and `role_down=True` (fuse remaining roles + surface gap).
-   - Generate EN + বাংলা alerts strictly bound to stored metrics + alternatives considered, plus `model_version` & `policy_version`.
-   - **Deliverable #4 + Rec.:** Write automated tests (`tests/` covering `invalid_ingest.csv`, schemas, `holdout_injection.csv`, Scenarios A–E) and `docs/INTELLIGENCE_VALIDATION.md` showing evidence for the 4 roles and validation results.
+4. **Live Demo Ownership (Data, Roles, Fusion & Scenarios Explainer)**
+   - Prepare to walk judges through extended history provenance (`docs/DATA_NOTE.md`), the 4 roles (`backend/engine/roles/`), Scenarios **B** vs. **C** fusion logic, and `docs/INTELLIGENCE_VALIDATION.md`.
 
 ---
 
-## Where You Two Meet (Minimal Handoff)
+### Shared Final Rehearsal (Both — 30 Min Before Judging, Section 14 Pre-Demo Checklist)
 
-- **Separate folders so you never conflict:**
-  - Yours: `backend/app/`, `frontend/`, `deploy/`, `load_test/`, `README.md`, `docs/ARCHITECTURE.md`, `docs/RESPONSIBLE_DESIGN.md`, `docs/OBSERVABILITY.md`, `docs/LOAD_TEST.md`
-  - His: `backend/engine/`, `tests/`, `docs/DATA_NOTE.md`, `docs/INTELLIGENCE_VALIDATION.md`
-- **One shared Python/JSON boundary:**
-  - His engine exposes methods to load baseline, replay a scenario (`base`, `A`–`E`) or ingest files, and return ranked DMAs (scores, factors, role outputs, confidence, `review_required`, feed status, EN/বাংলা alerts, versions, and structured ingest/fusion log events).
-  - While he builds the real engine, you mock that JSON in your API/UI and swap in his real module when ready.
-- **Final Deliverable #10 (Jointly before demo):** Rehearse the Section 14 checklist together—live **Scenario B**, **Scenario C**, one full case transition (`assign → ack → close/escalate`), one resilience demo, and showing your observability + load-test results.
+Run together from a freshly booted `docker compose up` instance:
+- [ ] `>=2` ingest sources operational & `invalid_ingest.csv` rejected/logged (`6/6`)
+- [ ] `>=3` intelligence roles inspectable in **Signals and fusion** + affect rank
+- [ ] **Scenario B** replayed live: `DMA-DHN-003` verify-first, conflict pills, cross-lingual dedup clusters, report markers on map
+- [ ] **Scenario C** replayed live: `DMA-GUL-014` stale (`35%`), `DMA-MDP-007` offline (`25%`), rank frozen, original timestamps shown
+- [ ] **Case workflow**: at least one full transition (`Assign → Acknowledge → Close/Escalate`) + `Export audit JSON`
+- [ ] **Resilience demo**: toggle `model_down` fallback ranker, `role_down` gap, or `db_down` read-only cache
+- [ ] **Observability & Load Test**: show `/health`, `/metrics`, PII-redacted structured logs (`docs/OBSERVABILITY.md`), and `docs/LOAD_TEST.md`
+- [ ] **Guardrails check**: confirm safe wording everywhere (no theft verdicts, no auto-dispatch/billing/valves)

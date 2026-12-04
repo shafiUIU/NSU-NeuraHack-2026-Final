@@ -36,9 +36,20 @@ def test_api_health_state_and_scenarios() -> None:
 
         sb = client.post("/api/scenarios/B/replay")
         assert sb.status_code == 200
-        dhn = next(c for c in sb.json()["cases"] if c["id"] == "DMA-DHN-003")
+        sb_json = sb.json()
+        dhn = next(c for c in sb_json["cases"] if c["id"] == "DMA-DHN-003")
         assert "verify-first" in dhn["pattern"].lower()
         assert dhn["review"] is True
+        # Ensure geocoded citizen report markers are exposed cleanly without free text
+        assert len(sb_json["report_points"]) >= 10
+        assert all("text" not in rp and "lat" in rp and "lon" in rp for rp in sb_json["report_points"])
+
+        # Verify live JSON upload endpoint (/api/ingest/json) with Scenario C payload
+        import json as _json
+        scen_c_json = _json.loads((REPO_ROOT / "Data_Pack" / "scenarios" / "scenario_c_stale_pressure" / "pressure_feed_status.json").read_text(encoding="utf-8"))
+        j_resp = client.post("/api/ingest/json", json={"payload_type": "pressure_feed_status", "payload": scen_c_json, "source_name": "pressure_feed_status.json"})
+        assert j_resp.status_code == 200
+        assert j_resp.json()["state"]["degraded_mode"] is True
 
         sc = client.post("/api/scenarios/C/replay")
         assert sc.status_code == 200

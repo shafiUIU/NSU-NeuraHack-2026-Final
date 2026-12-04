@@ -1,0 +1,66 @@
+name: CI Build, Test & Container Smoke Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-and-api-tests:
+    name: Schema, AI Roles & API Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run automated ingest, engine, and API tests
+        env:
+          WATERLOSS_PREFER_GPU: "0"
+        run: python tests/run_tests.py
+
+      - name: Verify CLI Scenario B & C replay
+        run: |
+          python -m backend.engine.service --scenario B > /dev/null
+          python -m backend.engine.service --scenario C > /dev/null
+
+  docker-compose-smoke:
+    name: Docker Compose Build & Health Smoke Test
+    runs-on: ubuntu-latest
+    needs: unit-and-api-tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and start container
+        run: docker compose up --build -d
+
+      - name: Wait for /health and verify Scenario B inside container
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo ""
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/health | grep -q '"engine_loaded":true'
+          curl -fsS -X POST http://127.0.0.1:8000/api/scenarios/B/replay | grep -q 'DMA-DHN-003'
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q 'requests_total'
+
+      - name: Stop container
+        if: always()
+        run: docker compose down -v

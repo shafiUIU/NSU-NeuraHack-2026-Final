@@ -28,166 +28,166 @@
 ## 2. `/metrics` Snapshot After Concurrent Load Test
 ```json
 {
-  "uptime_s": 22.3,
+  "uptime_s": 21.6,
   "requests_total": 334,
   "errors_total": 0,
   "ingest_accepted_total": 0,
   "ingest_rejected_total": 126,
   "case_transitions_total": 0,
-  "latency_ms_avg": 228.45,
-  "latency_ms_p50": 27.36,
-  "latency_ms_p95": 1621.87,
+  "latency_ms_avg": 213.16,
+  "latency_ms_p50": 28.08,
+  "latency_ms_p95": 1567.64,
   "recent_logs": [
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1509.37
+      "latency_ms": 1536.01
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
+      "event": "http_request",
+      "method": "POST",
+      "path": "/api/ingest/csv_text",
+      "status": 200,
+      "latency_ms": 1547.28
+    },
+    {
+      "ts": "2026-12-04T06:59:08Z",
+      "event": "http_request",
+      "method": "POST",
+      "path": "/api/ingest/csv_text",
+      "status": 200,
+      "latency_ms": 1520.74
+    },
+    {
+      "ts": "2026-12-04T06:59:08Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1546.53
+      "latency_ms": 1549.11
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:08Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
+      "ts": "2026-12-04T06:59:09Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1517.11
+      "latency_ms": 1587.85
     },
     {
-      "ts": "2026-12-04T06:31:45Z",
-      "event": "http_request",
-      "method": "POST",
-      "path": "/api/ingest/csv_text",
-      "status": 200,
-      "latency_ms": 1584.67
-    },
-    {
-      "ts": "2026-12-04T06:31:45Z",
-      "event": "http_request",
-      "method": "POST",
-      "path": "/api/ingest/csv_text",
-      "status": 200,
-      "latency_ms": 1569.18
-    },
-    {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
-      "event": "http_request",
-      "method": "POST",
-      "path": "/api/ingest/csv_text",
-      "status": 200,
-      "latency_ms": 1584.58
-    },
-    {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
+      "event": "http_request",
+      "method": "POST",
+      "path": "/api/ingest/csv_text",
+      "status": 200,
+      "latency_ms": 1522.32
+    },
+    {
+      "ts": "2026-12-04T06:59:10Z",
+      "event": "http_request",
+      "method": "POST",
+      "path": "/api/ingest/csv_text",
+      "status": 200,
+      "latency_ms": 1587.27
+    },
+    {
+      "ts": "2026-12-04T06:59:10Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1550.15
+      "latency_ms": 1513.87
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
-      "event": "http_request",
-      "method": "POST",
-      "path": "/api/ingest/csv_text",
-      "status": 200,
-      "latency_ms": 1561.5
-    },
-    {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1586.25
+      "latency_ms": 1571.92
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "csv_ingested",
       "source": "loadtest_invalid.csv",
       "accepted": 0,
       "rejected": 6
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "http_request",
       "method": "POST",
       "path": "/api/ingest/csv_text",
       "status": 200,
-      "latency_ms": 1589.43
+      "latency_ms": 1485.8
     },
     {
-      "ts": "2026-12-04T06:31:46Z",
+      "ts": "2026-12-04T06:59:10Z",
       "event": "http_request",
       "method": "GET",
       "path": "/health",
       "status": 200,
-      "latency_ms": 0.71
+      "latency_ms": 0.75
     }
   ],
   "model_down": false,

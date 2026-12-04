@@ -260,15 +260,30 @@ async function uploadCsvFile() {
   const fileEl = document.getElementById("csv-file");
   const entEl = document.getElementById("csv-entity");
   if (!fileEl || !fileEl.files || !fileEl.files.length) {
-    state.ingestNote = "Select a CSV file first.";
+    state.ingestNote = "Select a CSV or JSON file first.";
     render();
     return;
   }
-  const fd = new FormData();
-  fd.append("file", fileEl.files[0]);
-  fd.append("entity_name", entEl ? entEl.value : "dma_metrics");
+  const f = fileEl.files[0];
+  const entity = entEl ? entEl.value : "dma_metrics";
   try {
-    const out = await apiJson("/api/ingest/csv", { method: "POST", body: fd });
+    let out;
+    if (entity === "pressure_feed_status" || entity === "work_order_update" || f.name.toLowerCase().endsWith(".json")) {
+      const payload = JSON.parse(await f.text());
+      const ptype = (entity === "pressure_feed_status" || entity === "work_order_update")
+        ? entity
+        : (payload.wo_id ? "work_order_update" : "pressure_feed_status");
+      out = await apiJson("/api/ingest/json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload_type: ptype, payload, source_name: f.name })
+      });
+    } else {
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("entity_name", entity);
+      out = await apiJson("/api/ingest/csv", { method: "POST", body: fd });
+    }
     state.data = out.state;
     state.metrics = await apiJson("/metrics");
     state.ingestNote = `Uploaded ${esc(out.ingest.source)} (${esc(out.ingest.entity)}): accepted=${out.ingest.accepted}, rejected=${out.ingest.rejected}`;
@@ -398,7 +413,7 @@ function queueView(d) {
 }
 
 function svgFallbackHtml(d) {
-  const cs = d.cases, sites = d.critical_sites || [], feats = (d.boundaries && d.boundaries.features) || [];
+  const cs = d.cases, sites = d.critical_sites || [], rpts = d.report_points || [], feats = (d.boundaries && d.boundaries.features) || [];
   const lons = cs.map(c => c.lon), lats = cs.map(c => c.lat);
   const minLon = Math.min(...lons) - 0.015, maxLon = Math.max(...lons) + 0.015;
   const minLat = Math.min(...lats) - 0.015, maxLat = Math.max(...lats) + 0.015;
@@ -414,6 +429,7 @@ function svgFallbackHtml(d) {
   }).join("");
 
   const siteMarks = sites.map(s => `<rect x="${px(s.lon)-3.5}" y="${py(s.lat)-3.5}" width="7" height="7" rx="1.5" fill="#85590f" stroke="#fff" stroke-width="1"><title>${esc(s.name)} (${esc(s.site_type || s.type)})</title></rect>`).join("");
+  const reportMarks = rpts.map(r => `<circle cx="${px(r.lon).toFixed(1)}" cy="${py(r.lat).toFixed(1)}" r="3.5" fill="#7c3aed" fill-opacity="0.85" stroke="#fff" stroke-width="0.8"><title>${esc(r.report_id)} · ${esc(r.lang)} · cluster ${esc(r.cluster_id)} (x${r.cluster_size})</title></circle>`).join("");
   const nodes = cs.map((c, i) => {
     const x = px(c.lon).toFixed(1), y = py(c.lat).toFixed(1);
     const fill = c.status === "Closed" ? "#2d6a4b" : c.review ? "#a23a31" : c.score >= 50 ? "#0e6479" : "#667276";
@@ -424,7 +440,7 @@ function svgFallbackHtml(d) {
     </g>`;
   }).join("");
 
-  return `<svg class="map-svg" viewBox="0 0 ${Wpx} ${Hpx}" role="img" aria-label="Fallback DMA boundary and critical sites vector map">${polys}${siteMarks}${nodes}</svg>`;
+  return `<svg class="map-svg" viewBox="0 0 ${Wpx} ${Hpx}" role="img" aria-label="Fallback DMA boundary, critical sites, and citizen report vector map">${polys}${siteMarks}${reportMarks}${nodes}</svg>`;
 }
 
 function mountLeafletMap(d) {
@@ -463,6 +479,12 @@ function mountLeafletMap(d) {
     }).addTo(leafletMap).bindPopup(`<b>${esc(s.name)}</b><br>${esc(s.site_type)} (${esc(s.dma_id)})<br><small>${esc(s.data_origin)}</small>`);
   });
 
+  (d.report_points || []).forEach(r => {
+    L.circleMarker([r.lat, r.lon], {
+      radius: 4, color: "#fff", fillColor: "#7c3aed", fillOpacity: 0.9, weight: 1
+    }).addTo(leafletMap).bindPopup(`<b>${esc(r.report_id)}</b> (${esc(r.channel)} · ${esc(r.lang)})<br>DMA: ${esc(r.dma_id || "review")} · Cluster: ${esc(r.cluster_id)} (x${r.cluster_size})${r.coords_imputed ? "<br><small>Coords resolved via landmark</small>" : ""}`);
+  });
+
   d.cases.forEach((c, i) => {
     const col = c.status === "Closed" ? "#2d6a4b" : c.review ? "#a23a31" : c.score >= 50 ? "#0e6479" : "#667276";
     const mk = L.circleMarker([c.lat, c.lon], {
@@ -484,7 +506,7 @@ function mapView(d) {
 
   return `<div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-      <h2 style="margin:0">Ward &amp; DMA map (8/8 polygons · ${(d.critical_sites || []).length} critical sites)</h2>
+      <h2 style="margin:0">Ward &amp; DMA map (8/8 polygons · ${(d.critical_sites || []).length} critical sites · ${(d.report_points || []).length} recent reports)</h2>
       <div class="lang">
         <button type="button" aria-pressed="${canLeaflet}" data-mapmode="leaflet">Leaflet + OSM</button>
         <button type="button" aria-pressed="${!canLeaflet}" data-mapmode="svg">Offline SVG</button>
@@ -497,7 +519,8 @@ function mapView(d) {
           <span><i class="dot" style="background:#0e6479"></i> Priority DMA</span>
           <span><i class="dot" style="background:#a23a31"></i> Review required</span>
           <span><i class="dot" style="background:#2d6a4b"></i> Closed</span>
-          <span><i class="dot" style="background:#85590f"></i> Hospitals / Clinics / Schools (Data_Pack + OSM)</span>
+          <span><i class="dot" style="background:#85590f"></i> Critical sites (Data_Pack + OSM)</span>
+          <span><i class="dot" style="background:#7c3aed"></i> Citizen reports</span>
         </div>
         <p class="note">Original 2 polygons from <code>dma_boundaries.geojson</code> + 6 generated DMA service zones; critical sites extended via OpenStreetMap Photon.</p>
       </div>
@@ -630,15 +653,17 @@ function systemView(d) {
     </div>
   </div>
   <div class="panel">
-    <h2>Live CSV ingest &amp; schema validation</h2>
+    <h2>Live CSV / JSON ingest &amp; schema validation</h2>
     <div class="btns" style="margin-top:0">
-      <select id="csv-entity" aria-label="Entity type">
-        <option value="dma_metrics">dma_metrics</option>
-        <option value="citizen_reports">citizen_reports</option>
-        <option value="work_orders">work_orders</option>
-        <option value="pressure_events">pressure_events</option>
+      <select id="csv-entity" aria-label="Payload / entity type">
+        <option value="dma_metrics">dma_metrics (CSV)</option>
+        <option value="citizen_reports">citizen_reports (CSV)</option>
+        <option value="work_orders">work_orders (CSV)</option>
+        <option value="pressure_events">pressure_events (CSV)</option>
+        <option value="pressure_feed_status">pressure_feed_status (JSON)</option>
+        <option value="work_order_update">work_order_update (JSON)</option>
       </select>
-      <input type="file" id="csv-file" accept=".csv">
+      <input type="file" id="csv-file" accept=".csv,.json">
       <button type="button" class="btn" id="upload-csv-btn">Upload &amp; Validate</button>
     </div>
     ${state.ingestNote ? `<p class="note" style="color:var(--ink)"><b>${esc(state.ingestNote)}</b></p>` : ""}
