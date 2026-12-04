@@ -1,0 +1,14 @@
+event_id,dma_id,ts_start,ts_end,severity,pressure_kpa,sensor_id,feed_status,data_origin
+PE-4101,DMA-GUL-014,2025-10-22T15:00:00Z,2025-10-22T20:00:00Z,medium,138.0,SNS-GUL-14A,live,generated_pe_history_v1
+PE-4102,DMA-JTR-002,2025-10-28T16:30:00Z,2025-10-28T23:00:00Z,high,122.0,SNS-JTR-02A,live,generated_pe_history_v1
+PE-4103,DMA-MDP-007,2025-10-29T13:00:00Z,2025-10-29T15:00:00Z,low,159.0,SNS-MDP-07B,live,generated_pe_history_v1
+PE-4104,DMA-DHN-003,2025-11-04T14:00:00Z,2025-11-04T18:00:00Z,medium,141.0,SNS-DHN-03,live,generated_pe_history_v1
+PE-4105,DMA-BRD-005,2025-11-07T17:00:00Z,2025-11-08T01:00:00Z,high,119.0,SNS-BRD-05A,live,generated_pe_history_v1
+PE-4106,DMA-MDP-019,2025-11-14T16:00:00Z,2025-11-14T22:30:00Z,high,126.0,SNS-MDP-19A,live,generated_pe_history_v1
+PE-4107,DMA-UTT-011,2025-11-19T12:00:00Z,2025-11-19T14:00:00Z,low,162.0,SNS-UTT-11A,stale,generated_pe_history_v1
+PE-4108,DMA-MDP-019,2025-11-22T15:00:00Z,2025-11-22T19:00:00Z,medium,145.0,SNS-MDP-19A,offline,generated_pe_history_v1
+PE-4109,DMA-MOT-012,2025-11-25T10:00:00Z,2025-11-25T12:30:00Z,low,158.0,SNS-MOT-12A,live,generated_pe_history_v1
+PE-4110,DMA-GUL-014,2025-11-29T16:00:00Z,2025-11-29T21:00:00Z,medium,144.0,SNS-GUL-14A,live,generated_pe_history_v1
+PE-4401,DMA-GUL-014,2025-12-01T14:00:00Z,,medium,142.0,SNS-GUL-14A,live,original_datapack
+PE-4402,DMA-MDP-007,2025-11-30T18:00:00Z,2025-11-30T22:00:00Z,high,128.0,SNS-MDP-07B,live,original_datapack
+PE-4403,DMA-DHN-003,2025-11-30T08:00:00Z,2025-11-30T10:00:00Z,low,155.0,SNS-DHN-03,live,original_datapack

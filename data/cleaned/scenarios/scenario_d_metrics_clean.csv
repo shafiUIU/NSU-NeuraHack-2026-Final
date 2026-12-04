@@ -1,0 +1,3 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag,is_intraday_overlay,avg_hourly_inflow_kl_h,apparent_loss_kl,apparent_loss_pct,night_to_avg_ratio,is_billing_batch_flag,is_stale_or_estimated,is_negative_apparent_loss,invariant_night_below_avg_inflow
+DMA-MDP-007,2025-12-02T00:00:00Z,562.0,24.1,725.0,ok,physical_leak_onset,False,30.2083,163.0,0.2248,0.7978,False,False,False,True
+DMA-MDP-007,2025-12-03T00:00:00Z,598.0,24.3,765.0,ok,heat_demand_surge,False,31.875,167.0,0.2183,0.7624,False,False,False,True

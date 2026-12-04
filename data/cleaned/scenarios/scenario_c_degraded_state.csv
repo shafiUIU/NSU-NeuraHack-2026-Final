@@ -1,0 +1,9 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag,is_intraday_overlay,avg_hourly_inflow_kl_h,apparent_loss_kl,apparent_loss_pct,night_to_avg_ratio,is_billing_batch_flag,is_stale_or_estimated,is_negative_apparent_loss,invariant_night_below_avg_inflow,reading_ts,sensor_id,feed_status,last_live_at,overlay_applied_at,original_quality_flags,effective_quality_flags,degraded_mode_active,confidence_cap
+DMA-BRD-005,2025-12-01T00:00:00Z,378.0,8.5,400.0,ok,,False,16.6667,22.0,0.055,0.51,False,False,False,True,2025-12-01T00:00:00Z,,live,,,ok,ok,False,0.9
+DMA-MDP-019,2025-12-01T00:00:00Z,590.0,16.2,600.0,ok,,False,25.0,10.0,0.0167,0.648,False,False,False,True,2025-12-01T00:00:00Z,,live,,,ok,ok,False,0.9
+DMA-MDP-007,2025-12-01T00:00:00Z,555.0,23.4,715.0,stale,physical_leak_onset,False,29.7917,160.0,0.2238,0.7855,False,True,False,True,2025-12-01T00:00:00Z,SNS-MDP-07B,offline,2025-12-01T10:05:00Z,2025-12-01T18:00:00Z,ok,stale,True,0.3
+DMA-GUL-014,2025-12-01T00:00:00Z,706.0,21.5,778.0,stale|estimated,physical_leak_onset,False,32.4167,72.0,0.0925,0.6632,False,True,False,True,2025-12-01T00:00:00Z,SNS-GUL-14A,stale,2025-12-01T14:32:00Z,2025-12-01T18:00:00Z,ok,stale|estimated,True,0.45
+DMA-MOT-012,2025-12-01T00:00:00Z,238.0,7.1,250.0,ok,,False,10.4167,12.0,0.048,0.6816,False,False,False,True,2025-12-01T00:00:00Z,,live,,,ok,ok,False,0.9
+DMA-DHN-003,2025-12-01T00:00:00Z,382.5,12.4,392.0,ok,,False,16.3333,9.5,0.0242,0.7592,False,False,False,True,2025-12-01T00:00:00Z,SNS-DHN-03,live,2025-12-01T18:00:00Z,,ok,ok,False,0.9
+DMA-JTR-002,2025-12-01T00:00:00Z,445.0,14.1,460.0,ok,,False,19.1667,15.0,0.0326,0.7357,False,False,False,True,2025-12-01T00:00:00Z,,live,,,ok,ok,False,0.9
+DMA-UTT-011,2025-12-01T00:00:00Z,398.0,11.2,405.0,ok,,False,16.875,7.0,0.0173,0.6637,False,False,False,True,2025-12-01T00:00:00Z,,live,,,ok,ok,False,0.9

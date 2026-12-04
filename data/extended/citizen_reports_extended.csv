@@ -1,0 +1,154 @@
+report_id,ts,channel,text,language,landmark,dma_id_hint,lat,lon,duplicate_of,data_origin
+RPT-E-0128,2025-10-18T14:33:00Z,app,Mirpur e pani kom ekhon,en,Mirpur,,,,,generated_reports_v1
+RPT-E-0035,2025-10-20T14:00:00Z,app,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,,23.7575,90.3697,,generated_reports_v1
+RPT-E-0037,2025-10-20T14:12:00Z,app,Beribadh road e sokal theke matro trickle,en,Beribadh,,23.7573,90.3715,,generated_reports_v1
+RPT-E-0036,2025-10-20T14:13:00Z,call_center,Beribadh e pani ekdom asche na bhai,en,Beribadh,DMA-GUL-014,23.7562,90.3693,,generated_reports_v1
+RPT-E-0038,2025-10-20T14:30:00Z,app,Very low pressure around Beribadh block,en,Beribadh,DMA-GUL-014,,,,generated_reports_v1
+RPT-E-0039,2025-10-20T14:32:00Z,call_center,বেড়িবাঁধ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,,,,,,generated_reports_v1
+RPT-E-0129,2025-10-20T14:53:00Z,call_center,Mirpur 10 e halka pressure kom chilo bikal bela,mixed,Mirpur-10,DMA-MDP-007,23.8079,90.3673,,generated_reports_v1
+RPT-E-0040,2025-10-21T16:00:00Z,call_center,বেড়িবাঁধ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Beribadh,DMA-GUL-014,23.7561,90.3683,,generated_reports_v1
+RPT-E-0041,2025-10-21T16:14:00Z,app,No water since morning near Beribadh WASA line,en,Beribadh,DMA-GUL-014,23.7566,90.3672,,generated_reports_v1
+RPT-E-0044,2025-10-21T16:16:00Z,social,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,,,,generated_reports_v1
+RPT-E-0043,2025-10-21T16:21:00Z,app,বেড়িবাঁধ লাইনে পানি একদম আসছে না,bn,Beribadh,DMA-GUL-014,23.7574,90.3688,,generated_reports_v1
+RPT-E-0042,2025-10-21T16:24:00Z,call_center,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,,,,generated_reports_v1
+RPT-E-0130,2025-10-22T12:41:00Z,app,Mild pressure dip near Jatrabari during peak hour,en,Jatrabari,DMA-JTR-002,23.7091,90.4461,,generated_reports_v1
+RPT-E-0045,2025-10-22T14:00:00Z,social,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,23.7562,90.3668,,generated_reports_v1
+RPT-E-0046,2025-10-22T14:08:00Z,ward_booth,No water since morning near Beribadh WASA line,en,Beribadh,DMA-GUL-014,23.7562,90.3691,RPT-E-0045,generated_reports_v1
+RPT-E-0047,2025-10-22T14:22:00Z,ward_booth,Very low pressure around Beribadh block,en,,DMA-GUL-014,23.7561,90.3692,,generated_reports_v1
+RPT-E-0048,2025-10-23T14:00:00Z,call_center,বেড়িবাঁধ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Beribadh,,23.7556,90.3708,,generated_reports_v1
+RPT-E-0049,2025-10-23T14:05:00Z,app,Beribadh e pani ekdom asche na bhai,en,Beribadh,,23.7571,90.3682,,generated_reports_v1
+RPT-E-0050,2025-10-23T14:14:00Z,call_center,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,23.7568,90.3685,RPT-E-0048,generated_reports_v1
+RPT-E-0051,2025-10-23T14:36:00Z,social,Beribadh road e sokal theke matro trickle,en,,DMA-GUL-014,23.758,90.3709,,generated_reports_v1
+RPT-E-0052,2025-10-24T10:00:00Z,ward_booth,বেড়িবাঁধ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,23.7566,90.3677,,generated_reports_v1
+RPT-E-0053,2025-10-24T10:06:00Z,ward_booth,Beribadh road e sokal theke matro trickle,en,Beribadh,,23.7556,90.3695,,generated_reports_v1
+RPT-E-0054,2025-10-24T10:20:00Z,app,Very low pressure around Beribadh block,en,Beribadh,DMA-GUL-014,23.7585,90.37,RPT-E-0052,generated_reports_v1
+RPT-E-0131,2025-10-24T12:11:00Z,call_center,"মতিঝিল এ সন্ধ্যায় কিছুটা কম চাপ ছিল, এখন ঠিক আছে",bn,Motijheel,DMA-MOT-012,23.7307,90.4172,,generated_reports_v1
+RPT-E-0132,2025-10-26T14:38:00Z,app,Beribadh e halka pressure kom chilo bikal bela,mixed,Beribadh,DMA-GUL-014,23.7569,90.3678,,generated_reports_v1
+RPT-E-0055,2025-10-26T18:00:00Z,social,যাত্রাবাড়ী এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Jatrabari,DMA-JTR-002,23.709,90.4404,,generated_reports_v1
+RPT-E-0056,2025-10-26T18:10:00Z,app,Jatrabari road e sokal theke matro trickle,en,Jatrabari,DMA-JTR-002,,,RPT-E-0055,generated_reports_v1
+RPT-E-0057,2025-10-26T18:14:00Z,ward_booth,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,,,23.7109,90.4441,,generated_reports_v1
+RPT-E-0058,2025-10-26T18:42:00Z,call_center,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,Jatrabari,,23.7089,90.4432,,generated_reports_v1
+RPT-E-0059,2025-10-27T10:00:00Z,ward_booth,Jatrabari road e sokal theke matro trickle,en,Jatrabari,DMA-JTR-002,23.709,90.4425,,generated_reports_v1
+RPT-E-0060,2025-10-27T10:04:00Z,app,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,,DMA-JTR-002,,,,generated_reports_v1
+RPT-E-0061,2025-10-27T10:10:00Z,call_center,Very low pressure around Jatrabari block,en,Jatrabari,DMA-JTR-002,23.7094,90.4448,RPT-E-0059,generated_reports_v1
+RPT-E-0062,2025-10-27T10:39:00Z,app,No water since morning near Jatrabari WASA line,en,Jatrabari,DMA-JTR-002,23.7088,90.444,,generated_reports_v1
+RPT-E-0063,2025-10-28T10:00:00Z,social,No water since morning near Jatrabari WASA line,en,Jatrabari,,,,,generated_reports_v1
+RPT-E-0064,2025-10-28T10:10:00Z,app,Jatrabari e pani ekdom asche na bhai,en,Jatrabari,DMA-JTR-002,23.7125,90.4437,RPT-E-0063,generated_reports_v1
+RPT-E-0066,2025-10-28T10:24:00Z,call_center,No water since morning near Jatrabari WASA line,en,Jatrabari,DMA-JTR-002,23.7102,90.4446,RPT-E-0063,generated_reports_v1
+RPT-E-0065,2025-10-28T10:28:00Z,social,Jatrabari road e sokal theke matro trickle,en,Jatrabari,,,,,generated_reports_v1
+RPT-E-0133,2025-10-28T14:03:00Z,call_center,Mirpur e pani kom ekhon,en,Mirpur,,,,,generated_reports_v1
+RPT-E-0067,2025-10-29T16:00:00Z,social,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,Jatrabari,DMA-JTR-002,23.7107,90.4419,,generated_reports_v1
+RPT-E-0068,2025-10-29T16:14:00Z,app,Jatrabari road e sokal theke matro trickle,en,Jatrabari,,23.7085,90.4432,,generated_reports_v1
+RPT-E-0069,2025-10-29T16:20:00Z,ward_booth,যাত্রাবাড়ী এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Jatrabari,DMA-JTR-002,23.7107,90.442,,generated_reports_v1
+RPT-E-0071,2025-10-29T16:28:00Z,social,Jatrabari road e sokal theke matro trickle,en,Jatrabari,,23.7092,90.4415,,generated_reports_v1
+RPT-E-0070,2025-10-29T16:36:00Z,social,Jatrabari road e sokal theke matro trickle,en,,,23.7112,90.4417,RPT-E-0067,generated_reports_v1
+RPT-E-0134,2025-10-30T13:53:00Z,app,"যাত্রাবাড়ী এ সন্ধ্যায় কিছুটা কম চাপ ছিল, এখন ঠিক আছে",bn,Jatrabari,DMA-JTR-002,23.7118,90.4426,,generated_reports_v1
+RPT-E-0072,2025-10-30T17:00:00Z,social,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,Jatrabari,DMA-JTR-002,23.711,90.4449,,generated_reports_v1
+RPT-E-0073,2025-10-30T17:11:00Z,social,Very low pressure around Jatrabari block,en,Jatrabari,DMA-JTR-002,23.7117,90.4408,,generated_reports_v1
+RPT-E-0074,2025-10-30T17:16:00Z,ward_booth,No water since morning near Jatrabari WASA line,en,Jatrabari,DMA-JTR-002,23.7108,90.4431,RPT-E-0072,generated_reports_v1
+RPT-E-0075,2025-10-31T10:00:00Z,social,যাত্রাবাড়ী লাইনে পানি একদম আসছে না,bn,Jatrabari,,23.7113,90.4426,,generated_reports_v1
+RPT-E-0076,2025-10-31T10:05:00Z,app,Jatrabari e pani ekdom asche na bhai,en,Jatrabari,DMA-JTR-002,23.71,90.4453,RPT-E-0075,generated_reports_v1
+RPT-E-0077,2025-10-31T10:26:00Z,app,যাত্রাবাড়ী এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,,DMA-JTR-002,23.7105,90.4426,RPT-E-0075,generated_reports_v1
+RPT-E-0135,2025-11-01T12:13:00Z,call_center,Motijheel e halka pressure kom chilo bikal bela,mixed,Motijheel,DMA-MOT-012,23.7298,90.4187,,generated_reports_v1
+RPT-E-0020,2025-11-02T13:00:00Z,app,ধানমন্ডি ২৭ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Dhanmondi 27,DMA-DHN-003,23.7479,90.3807,,generated_reports_v1
+RPT-E-0021,2025-11-02T13:06:00Z,social,Dhanmondi 27 road e sokal theke matro trickle,en,Dhanmondi 27,DMA-DHN-003,23.7461,90.3826,,generated_reports_v1
+RPT-E-0022,2025-11-02T13:26:00Z,call_center,ধানমন্ডি ২৭ লাইনে পানি একদম আসছে না,bn,Dhanmondi 27,,23.7444,90.3819,,generated_reports_v1
+RPT-E-0023,2025-11-03T12:00:00Z,call_center,ধানমন্ডি ২৭ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0025,2025-11-03T12:10:00Z,app,No water since morning near Dhanmondi 27 WASA line,en,,DMA-DHN-003,23.7478,90.3819,,generated_reports_v1
+RPT-E-0024,2025-11-03T12:11:00Z,ward_booth,ধানমন্ডি ২৭ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,,DMA-DHN-003,23.745,90.3841,RPT-E-0023,generated_reports_v1
+RPT-E-0026,2025-11-03T12:18:00Z,call_center,Dhanmondi 27 road e sokal theke matro trickle,en,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0136,2025-11-03T12:43:00Z,app,Mild pressure dip near Beribadh during peak hour,en,Beribadh,DMA-GUL-014,23.758,90.3694,,generated_reports_v1
+RPT-E-0027,2025-11-04T14:00:00Z,call_center,ধানমন্ডি ২৭ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Dhanmondi 27,DMA-DHN-003,23.7466,90.3827,,generated_reports_v1
+RPT-E-0028,2025-11-04T14:11:00Z,call_center,Dhanmondi 27 e pani ekdom asche na bhai,en,Dhanmondi 27,DMA-DHN-003,23.747,90.3827,RPT-E-0027,generated_reports_v1
+RPT-E-0029,2025-11-04T14:24:00Z,app,Dhanmondi 27 e pani ekdom asche na bhai,en,Dhanmondi 27,,23.7454,90.3826,RPT-E-0027,generated_reports_v1
+RPT-E-0137,2025-11-05T12:36:00Z,call_center,"মিরপুর-১০ এ সন্ধ্যায় কিছুটা কম চাপ ছিল, এখন ঠিক আছে",bn,Mirpur-10,DMA-MDP-007,23.805,90.3702,,generated_reports_v1
+RPT-E-0001,2025-11-05T17:00:00Z,call_center,জনসন রোড এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Johnson Road,DMA-BRD-005,23.7236,90.4116,,generated_reports_v1
+RPT-E-0030,2025-11-05T17:00:00Z,social,No water since morning near Dhanmondi 27 WASA line,en,,,23.7472,90.3818,,generated_reports_v1
+RPT-E-0031,2025-11-05T17:08:00Z,ward_booth,ধানমন্ডি ২৭ লাইনে পানি একদম আসছে না,bn,Dhanmondi 27,DMA-DHN-003,23.7448,90.3825,,generated_reports_v1
+RPT-E-0002,2025-11-05T17:12:00Z,ward_booth,No water since morning near Johnson Road WASA line,en,Johnson Road,DMA-BRD-005,23.7239,90.4114,,generated_reports_v1
+RPT-E-0032,2025-11-05T17:20:00Z,call_center,No water since morning near Dhanmondi 27 WASA line,en,Dhanmondi 27,,23.7443,90.3817,RPT-E-0030,generated_reports_v1
+RPT-E-0003,2025-11-05T17:26:00Z,app,Johnson Road e pani ekdom asche na bhai,en,Johnson Road,DMA-BRD-005,23.7248,90.4109,,generated_reports_v1
+RPT-E-0033,2025-11-05T17:33:00Z,app,Dhanmondi 27 road e sokal theke matro trickle,en,,DMA-DHN-003,23.7447,90.3822,,generated_reports_v1
+RPT-E-0034,2025-11-05T17:52:00Z,app,ধানমন্ডি ২৭ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Dhanmondi 27,DMA-DHN-003,,,RPT-E-0030,generated_reports_v1
+RPT-E-0004,2025-11-06T12:00:00Z,app,জনসন রোড এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Johnson Road,DMA-BRD-005,23.7225,90.4114,,generated_reports_v1
+RPT-E-0005,2025-11-06T12:06:00Z,app,জনসন রোড এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,,DMA-BRD-005,23.7229,90.412,,generated_reports_v1
+RPT-E-0006,2025-11-06T12:16:00Z,social,No water since morning near Johnson Road WASA line,en,Johnson Road,DMA-BRD-005,23.7232,90.4102,,generated_reports_v1
+RPT-E-0007,2025-11-06T12:27:00Z,ward_booth,Very low pressure around Johnson Road block,en,Johnson Road,,23.7278,90.4131,,generated_reports_v1
+RPT-E-0008,2025-11-06T12:56:00Z,social,Very low pressure around Johnson Road block,en,Johnson Road,DMA-BRD-005,23.7237,90.4115,,generated_reports_v1
+RPT-E-0138,2025-11-07T14:13:00Z,app,Mirpur e pani kom ekhon,en,Mirpur,,,,,generated_reports_v1
+RPT-E-0009,2025-11-07T16:00:00Z,social,Johnson Road road e sokal theke matro trickle,en,Johnson Road,,23.7228,90.4095,,generated_reports_v1
+RPT-E-0010,2025-11-07T16:06:00Z,ward_booth,জনসন রোড এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,,DMA-BRD-005,23.7242,90.4091,RPT-E-0009,generated_reports_v1
+RPT-E-0011,2025-11-07T16:10:00Z,ward_booth,No water since morning near Johnson Road WASA line,en,Johnson Road,,23.7232,90.4127,,generated_reports_v1
+RPT-E-0012,2025-11-08T12:00:00Z,call_center,জনসন রোড এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Johnson Road,DMA-BRD-005,23.7241,90.4118,,generated_reports_v1
+RPT-E-0013,2025-11-08T12:06:00Z,app,জনসন রোড লাইনে পানি একদম আসছে না,bn,Johnson Road,DMA-BRD-005,23.7247,90.4089,,generated_reports_v1
+RPT-E-0014,2025-11-08T12:24:00Z,call_center,Johnson Road e pani ekdom asche na bhai,en,Johnson Road,DMA-BRD-005,,,,generated_reports_v1
+RPT-E-0015,2025-11-08T12:36:00Z,social,জনসন রোড লাইনে পানি একদম আসছে না,bn,Johnson Road,DMA-BRD-005,23.7236,90.4129,RPT-E-0012,generated_reports_v1
+RPT-E-0101,2025-11-08T16:30:00Z,social,Uttara Sector 7 e kono pani nai puro area te!,en,Uttara Sector 7,DMA-UTT-011,23.8751,90.3987,,generated_reports_v1
+RPT-E-0102,2025-11-08T16:33:00Z,social,উত্তরা সেক্টর ৭ এলাকায় চাপ একদম নেই বললেই চলে,bn,Uttara Sector 7,DMA-UTT-011,23.8737,90.3985,RPT-E-0101,generated_reports_v1
+RPT-E-0103,2025-11-08T16:36:00Z,social,উত্তরা সেক্টর ৭ এলাকায় চাপ একদম নেই বললেই চলে,bn,Uttara Sector 7,,23.8751,90.399,RPT-E-0101,generated_reports_v1
+RPT-E-0104,2025-11-08T16:39:00Z,app,উত্তরা সেক্টর ৭ এলাকায় চাপ একদম নেই বললেই চলে,bn,Uttara Sector 7,DMA-UTT-011,,,,generated_reports_v1
+RPT-E-0105,2025-11-08T16:42:00Z,social,"উত্তরা সেক্টর ৭ রাস্তায় জলাবদ্ধতা না, বাসার কলে পানি নেই",bn,Uttara Sector 7,DMA-UTT-011,,,,generated_reports_v1
+RPT-E-0106,2025-11-08T16:45:00Z,social,Uttara Sector 7 e kono pani nai puro area te!,en,Uttara Sector 7,,,,,generated_reports_v1
+RPT-E-0107,2025-11-08T16:48:00Z,social,Uttara Sector 7 WASA main line completely dry!,en,Uttara Sector 7,DMA-UTT-011,,,,generated_reports_v1
+RPT-E-0108,2025-11-08T16:51:00Z,app,Uttara Sector 7 e kono pani nai puro area te!,en,Uttara Sector 7,DMA-UTT-011,,,RPT-E-0101,generated_reports_v1
+RPT-E-0109,2025-11-08T16:54:00Z,social,Uttara Sector 7 e kono pani nai puro area te!,en,Uttara Sector 7,,,,,generated_reports_v1
+RPT-E-0139,2025-11-09T12:35:00Z,call_center,Mild pressure dip near Motijheel during peak hour,en,Motijheel,DMA-MOT-012,23.7318,90.4132,,generated_reports_v1
+RPT-E-0016,2025-11-09T15:00:00Z,app,Johnson Road e pani ekdom asche na bhai,en,Johnson Road,,23.723,90.4085,,generated_reports_v1
+RPT-E-0017,2025-11-09T15:09:00Z,ward_booth,জনসন রোড এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Johnson Road,DMA-BRD-005,23.7251,90.4118,,generated_reports_v1
+RPT-E-0018,2025-11-09T15:12:00Z,ward_booth,No water since morning near Johnson Road WASA line,en,Johnson Road,DMA-BRD-005,23.7257,90.4115,,generated_reports_v1
+RPT-E-0019,2025-11-09T15:18:00Z,ward_booth,জনসন রোড এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Johnson Road,DMA-BRD-005,23.7222,90.4107,,generated_reports_v1
+RPT-E-0140,2025-11-11T12:49:00Z,app,"বেড়িবাঁধ এ সন্ধ্যায় কিছুটা কম চাপ ছিল, এখন ঠিক আছে",bn,Beribadh,DMA-GUL-014,23.7576,90.3692,,generated_reports_v1
+RPT-E-0078,2025-11-12T15:00:00Z,social,Very low pressure around Mirpur-12 block,en,Mirpur-12,DMA-MDP-019,23.8209,90.3578,,generated_reports_v1
+RPT-E-0079,2025-11-12T15:09:00Z,app,Pallabi Mirpur 12 road e sokal theke matro trickle,en,Mirpur-12,DMA-MDP-019,23.8199,90.3566,,generated_reports_v1
+RPT-E-0080,2025-11-12T15:14:00Z,call_center,মিরপুর-১২ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Mirpur-12,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0081,2025-11-12T15:15:00Z,ward_booth,মিরপুর-১২ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Mirpur-12,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0082,2025-11-12T15:40:00Z,ward_booth,মিরপুর-১২ লাইনে পানি একদম আসছে না,bn,Mirpur-12,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0141,2025-11-13T13:27:00Z,call_center,Mirpur 10 e halka pressure kom chilo bikal bela,mixed,Mirpur-10,DMA-MDP-007,23.8069,90.3668,,generated_reports_v1
+RPT-E-0083,2025-11-13T14:00:00Z,app,মিরপুর-১২ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Mirpur-12,DMA-MDP-019,23.8219,90.3564,,generated_reports_v1
+RPT-E-0084,2025-11-13T14:12:00Z,call_center,মিরপুর-১২ লাইনে পানি একদম আসছে না,bn,Mirpur-12,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0085,2025-11-13T14:18:00Z,social,Very low pressure around Mirpur-12 block,en,Mirpur-12,DMA-MDP-019,23.8212,90.357,,generated_reports_v1
+RPT-E-0086,2025-11-13T14:21:00Z,call_center,মিরপুর-১২ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,,,23.8234,90.3581,,generated_reports_v1
+RPT-E-0087,2025-11-14T16:00:00Z,call_center,No water since morning near Mirpur-12 WASA line,en,Mirpur-12,,23.8232,90.3562,,generated_reports_v1
+RPT-E-0088,2025-11-14T16:04:00Z,ward_booth,Pallabi Mirpur 12 road e sokal theke matro trickle,en,Mirpur-12,DMA-MDP-019,23.8218,90.357,,generated_reports_v1
+RPT-E-0089,2025-11-14T16:26:00Z,call_center,মিরপুর-১২ এ রাত থেকে pipe দিয়ে পানি কম পড়ছে,mixed,Mirpur-12,DMA-MDP-019,23.8212,90.3595,,generated_reports_v1
+RPT-E-0090,2025-11-14T16:36:00Z,app,Pallabi Mirpur 12 e pani ekdom asche na bhai,en,Mirpur-12,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0091,2025-11-14T16:40:00Z,social,মিরপুর-১২ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Mirpur-12,DMA-MDP-019,23.8214,90.3567,,generated_reports_v1
+RPT-E-0092,2025-11-15T11:00:00Z,ward_booth,Very low pressure around Mirpur-12 block,en,,DMA-MDP-019,,,,generated_reports_v1
+RPT-E-0093,2025-11-15T11:14:00Z,call_center,মিরপুর-১২ এলাকায় সকাল থেকে পানির চাপ খুব কম,bn,Mirpur-12,DMA-MDP-019,23.823,90.3565,,generated_reports_v1
+RPT-E-0094,2025-11-15T11:14:00Z,social,Very low pressure around Mirpur-12 block,en,,DMA-MDP-019,23.8207,90.3561,RPT-E-0092,generated_reports_v1
+RPT-E-0095,2025-11-15T11:30:00Z,call_center,মিরপুর-১২ লাইনে পানি একদম আসছে না,bn,Mirpur-12,,23.8211,90.3566,,generated_reports_v1
+RPT-E-0096,2025-11-15T11:36:00Z,call_center,No water since morning near Mirpur-12 WASA line,en,Mirpur-12,DMA-MDP-019,23.8204,90.3575,,generated_reports_v1
+RPT-E-0142,2025-11-15T14:54:00Z,app,Mild pressure dip near Jatrabari during peak hour,en,Jatrabari,DMA-JTR-002,23.709,90.4437,,generated_reports_v1
+RPT-E-0097,2025-11-16T16:00:00Z,social,No water since morning near Mirpur-12 WASA line,en,Mirpur-12,,23.8219,90.3564,,generated_reports_v1
+RPT-E-0099,2025-11-16T16:12:00Z,social,মিরপুর-১২ লাইনে পানি একদম আসছে না,bn,Mirpur-12,DMA-MDP-019,23.8245,90.3565,,generated_reports_v1
+RPT-E-0098,2025-11-16T16:13:00Z,app,Pallabi Mirpur 12 road e sokal theke matro trickle,en,,DMA-MDP-019,23.8202,90.3561,,generated_reports_v1
+RPT-E-0100,2025-11-16T16:42:00Z,ward_booth,No water since morning near Mirpur-12 WASA line,en,Mirpur-12,,23.8235,90.3557,,generated_reports_v1
+RPT-E-0143,2025-11-17T14:31:00Z,call_center,Mirpur e pani kom ekhon,en,Mirpur,,,,,generated_reports_v1
+RPT-E-0110,2025-11-18T17:10:00Z,social,Motijheel e kono pani nai puro area te!,en,Motijheel,DMA-MOT-012,23.731,90.4165,,generated_reports_v1
+RPT-E-0111,2025-11-18T17:13:00Z,social,Motijheel WASA main line completely dry!,en,Motijheel,DMA-MOT-012,23.7305,90.4178,RPT-E-0110,generated_reports_v1
+RPT-E-0112,2025-11-18T17:16:00Z,social,"মতিঝিল-এ একেবারেই পানি নেই, সবাই শেয়ার করুন",bn,Motijheel,,23.7306,90.4179,RPT-E-0110,generated_reports_v1
+RPT-E-0113,2025-11-18T17:19:00Z,app,Motijheel e kono pani nai puro area te!,en,Motijheel,DMA-MOT-012,,,,generated_reports_v1
+RPT-E-0114,2025-11-18T17:22:00Z,social,"মতিঝিল রাস্তায় জলাবদ্ধতা না, বাসার কলে পানি নেই",bn,Motijheel,DMA-MOT-012,,,,generated_reports_v1
+RPT-E-0115,2025-11-18T17:25:00Z,social,"মতিঝিল-এ একেবারেই পানি নেই, সবাই শেয়ার করুন",bn,Motijheel,,,,,generated_reports_v1
+RPT-E-0116,2025-11-18T17:28:00Z,social,মতিঝিল এলাকায় চাপ একদম নেই বললেই চলে,bn,Motijheel,DMA-MOT-012,,,,generated_reports_v1
+RPT-E-0117,2025-11-18T17:31:00Z,app,Motijheel WASA main line completely dry!,en,Motijheel,DMA-MOT-012,,,RPT-E-0110,generated_reports_v1
+RPT-E-0144,2025-11-19T12:51:00Z,app,Beribadh e halka pressure kom chilo bikal bela,mixed,Beribadh,DMA-GUL-014,23.7553,90.3673,,generated_reports_v1
+RPT-E-0145,2025-11-21T14:45:00Z,call_center,Mild pressure dip near Mirpur-10 during peak hour,en,Mirpur-10,DMA-MDP-007,23.8062,90.3682,,generated_reports_v1
+RPT-E-0146,2025-11-23T14:56:00Z,app,"যাত্রাবাড়ী এ সন্ধ্যায় কিছুটা কম চাপ ছিল, এখন ঠিক আছে",bn,Jatrabari,DMA-JTR-002,23.7094,90.4452,,generated_reports_v1
+RPT-E-0118,2025-11-23T18:00:00Z,social,Dhanmondi 27 WASA main line completely dry!,en,Dhanmondi 27,DMA-DHN-003,23.7469,90.3829,,generated_reports_v1
+RPT-E-0119,2025-11-23T18:03:00Z,social,Dhanmondi 27 e kono pani nai puro area te!,en,Dhanmondi 27,DMA-DHN-003,23.7459,90.382,RPT-E-0118,generated_reports_v1
+RPT-E-0120,2025-11-23T18:06:00Z,social,Dhanmondi 27 e kono pani nai puro area te!,en,Dhanmondi 27,,23.7457,90.3825,RPT-E-0118,generated_reports_v1
+RPT-E-0121,2025-11-23T18:09:00Z,app,Dhanmondi 27 WASA main line completely dry!,en,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0122,2025-11-23T18:12:00Z,social,"Not waterlogging at Dhanmondi 27, tap pressure dropped",en,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0123,2025-11-23T18:15:00Z,social,ধানমন্ডি ২৭ এলাকায় চাপ একদম নেই বললেই চলে,bn,Dhanmondi 27,,,,,generated_reports_v1
+RPT-E-0124,2025-11-23T18:18:00Z,social,Dhanmondi 27 e kono pani nai puro area te!,en,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0125,2025-11-23T18:21:00Z,app,Dhanmondi 27 WASA main line completely dry!,en,Dhanmondi 27,DMA-DHN-003,,,RPT-E-0118,generated_reports_v1
+RPT-E-0126,2025-11-23T18:24:00Z,social,"ধানমন্ডি ২৭-এ একেবারেই পানি নেই, সবাই শেয়ার করুন",bn,Dhanmondi 27,,,,,generated_reports_v1
+RPT-E-0127,2025-11-23T18:27:00Z,social,Dhanmondi 27 e kono pani nai puro area te!,en,Dhanmondi 27,DMA-DHN-003,,,,generated_reports_v1
+RPT-E-0147,2025-11-25T13:02:00Z,call_center,Motijheel e halka pressure kom chilo bikal bela,mixed,Motijheel,DMA-MOT-012,23.7293,90.4174,,generated_reports_v1
+RPT-E-0148,2025-11-27T13:25:00Z,app,Mirpur e pani kom ekhon,en,Mirpur,,,,,generated_reports_v1
+RPT-1020,2025-11-28T11:30:00Z,ward_booth,Dhanmondi road e matro trickle,en,Dhanmondi 27,DMA-DHN-003,23.7465,90.382,,original_datapack
+RPT-1010,2025-11-30T09:00:00Z,call_center,Mirpur 10 e shower e pani kom,en,Mirpur-10,DMA-MDP-007,23.8069,90.368,,original_datapack
+RPT-1001,2025-12-01T16:05:00Z,social,মোহাম্মদপুর বেড়িবাধে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,23.7568,90.3685,,original_datapack
+RPT-1002,2025-12-01T16:12:00Z,app,Low pressure near Beribadh WASA line,en,Beribadh,DMA-GUL-014,23.756,90.369,,original_datapack
+RPT-1003,2025-12-01T16:14:00Z,social,বেড়িবাধে পানি আসে না পুরো রাত,mixed,Beribadh,DMA-GUL-014,,,RPT-1001,original_datapack

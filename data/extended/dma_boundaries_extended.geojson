@@ -1,0 +1,291 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-GUL-014",
+        "name": "Mohammadpur Beribadh",
+        "data_origin": "original_datapack"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.366,
+              23.754
+            ],
+            [
+              90.371,
+              23.754
+            ],
+            [
+              90.371,
+              23.759
+            ],
+            [
+              90.366,
+              23.759
+            ],
+            [
+              90.366,
+              23.754
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-MDP-007",
+        "name": "Mirpur-10 Block A",
+        "data_origin": "original_datapack"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.366,
+              23.805
+            ],
+            [
+              90.371,
+              23.805
+            ],
+            [
+              90.371,
+              23.81
+            ],
+            [
+              90.366,
+              23.81
+            ],
+            [
+              90.366,
+              23.805
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-DHN-003",
+        "name": "Dhanmondi Rd 27 West",
+        "zone_code": "DHN",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.37884,
+              23.74254
+            ],
+            [
+              90.3866,
+              23.74254
+            ],
+            [
+              90.3866,
+              23.74966
+            ],
+            [
+              90.37884,
+              23.74966
+            ],
+            [
+              90.37884,
+              23.74254
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-UTT-011",
+        "name": "Uttara Sector 7",
+        "zone_code": "UTT",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.3928,
+              23.8686
+            ],
+            [
+              90.4029,
+              23.8686
+            ],
+            [
+              90.4029,
+              23.8796
+            ],
+            [
+              90.3928,
+              23.8796
+            ],
+            [
+              90.3928,
+              23.8686
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-JTR-002",
+        "name": "Jatrabari Kadamtali",
+        "zone_code": "JTR",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.4333,
+              23.7032
+            ],
+            [
+              90.4475,
+              23.7032
+            ],
+            [
+              90.4475,
+              23.71456
+            ],
+            [
+              90.4333,
+              23.71456
+            ],
+            [
+              90.4333,
+              23.7032
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-BRD-005",
+        "name": "Johnson Road",
+        "zone_code": "BRD",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.3998,
+              23.7167
+            ],
+            [
+              90.4185,
+              23.7167
+            ],
+            [
+              90.4185,
+              23.72741
+            ],
+            [
+              90.3998,
+              23.72741
+            ],
+            [
+              90.3998,
+              23.7167
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-MOT-012",
+        "name": "Motijheel Commercial",
+        "zone_code": "MOT",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.41439,
+              23.72769
+            ],
+            [
+              90.4252,
+              23.72769
+            ],
+            [
+              90.4252,
+              23.7398
+            ],
+            [
+              90.41439,
+              23.7398
+            ],
+            [
+              90.41439,
+              23.72769
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "dma_id": "DMA-MDP-019",
+        "name": "Mirpur-12 Pallabi",
+        "zone_code": "MDP",
+        "data_origin": "generated_service_polygon"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.352,
+              23.8159
+            ],
+            [
+              90.3614,
+              23.8159
+            ],
+            [
+              90.3614,
+              23.8297
+            ],
+            [
+              90.352,
+              23.8297
+            ],
+            [
+              90.352,
+              23.8159
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

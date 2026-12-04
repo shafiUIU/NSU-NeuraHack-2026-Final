@@ -1,0 +1,139 @@
+osm_id,name,site_type,lat,lon,locality,queried_near_dma
+N:4518419989,Anwar Khan Modern Medical College Hospital,hospital,23.7453,90.38197,Kalabagan Area,DMA-GUL-014
+N:364419618,Bangladesh Eye Hospital,hospital,23.75175,90.36737,জিগাতলা,DMA-GUL-014
+N:1787174815,Bangladesh Medical College Hospital,hospital,23.75019,90.36975,ধানমন্ডি,DMA-GUL-014
+N:6968431040,Bangladesh ENT Hospital,hospital,23.75549,90.376,Mohammadpur,DMA-GUL-014
+N:11928192988,"Apollo Hospital Information Center, Health consultant",hospital,23.75222,90.38069,Kalabagan Area,DMA-GUL-014
+N:6902633029,Dhaka General Hospital,hospital,23.76757,90.36735,Mohammadpur,DMA-GUL-014
+N:12500528723,"Remedy Care Hospital Limited, Hospital",hospital,23.76844,90.36864,মোহাম্মদপুর,DMA-GUL-014
+N:6900269026,Care Medical College Hospital Ltd,hospital,23.7689,90.36869,College Gate,DMA-GUL-014
+N:14252772900,Apollo Clinic,clinic,23.74937,90.36901,ধানমন্ডি,DMA-GUL-014
+N:6902633016,Sujon Homeo Clinic,clinic,23.76207,90.36294,Mohammadpur,DMA-GUL-014
+N:14247677161,Justice Amin Ahmed Charity Clinic,clinic,23.74617,90.37169,ধানমন্ডি,DMA-GUL-014
+W:302573049,Bushra Dental Clinic,clinic,23.76573,90.36447,মোহাম্মদপুর,DMA-GUL-014
+N:6902633038,Sarwars Dental Clinic,clinic,23.76985,90.36733,Mohammadpur,DMA-GUL-014
+N:6902633032,Thikana Madakashakti O Monorog Clinic,clinic,23.76931,90.3672,Mohammadpur,DMA-GUL-014
+N:6902633001,Popular Facio Dental Clinic,clinic,23.76806,90.36204,Kaderia Madrasa,DMA-GUL-014
+N:6900268952,Lucky Dental Clinic,clinic,23.77028,90.35945,Adabar,DMA-GUL-014
+N:3332755942,School of Development (SODA),school,23.75013,90.36772,জিগাতলা,DMA-GUL-014
+R:10186779,Dhanmondi Govt. Boys' High School,school,23.75755,90.37542,সোবহানবাগ,DMA-GUL-014
+W:457497096,Averroes International School,school,23.75737,90.36902,Lalmatia,DMA-GUL-014
+W:409832434,Wheaton International School,school,23.75708,90.37013,Lalmatia,DMA-GUL-014
+N:4528171608,YWCA School,school,23.76049,90.37112,মোহাম্মদপুর,DMA-GUL-014
+N:12014812711,Dipalok Ideal School,school,23.75847,90.36301,মোহাম্মদপুর,DMA-GUL-014
+N:3330995066,Al Hossain Girls High School,school,23.74951,90.36645,জিগাতলা,DMA-GUL-014
+N:12022698797,Child Heaven International School,school,23.7563,90.36026,রায়ের বাজার,DMA-GUL-014
+N:14109866201,Labaid Cancer Hospital,hospital,23.74565,90.38535,পান্থপথ,DMA-DHN-003
+N:11834749924,"Reliance General & Renal Hospital, Corner, Green Rd, Dhaka",hospital,23.74582,90.38634,Kathalbagan,DMA-DHN-003
+N:13954370219,BRB Hospital,hospital,23.75187,90.38575,পান্থপথ,DMA-DHN-003
+N:14246337224,Liver Gastric Colorectal Specialized Hospital,hospital,23.74205,90.37378,জিগাতলা,DMA-DHN-003
+N:11828175038,"PG Hospital Dhaka, Bus Stop, Shahbagh Rd, Dhaka",hospital,23.73963,90.39586,শাহবাগ,DMA-DHN-003
+N:12056943177,স্কয়ার হাসপাতাল,hospital,23.75303,90.38171,পান্থপথ,DMA-DHN-003
+N:9807891113,Green View Clinic,clinic,23.74454,90.385,Kathalbagan,DMA-DHN-003
+N:9807958176,New Mukta Clinic,clinic,23.74328,90.38447,পান্থপথ,DMA-DHN-003
+N:9807941372,Dhanmondi Clinic,clinic,23.74866,90.3865,পান্থপথ,DMA-DHN-003
+N:4364200985,Medona Dental Clinic,clinic,23.73573,90.3843,আজিমপুর,DMA-DHN-003
+N:11443840000,A G Homeo Clinic,clinic,23.73846,90.39101,শাহবাগ,DMA-DHN-003
+W:97801424,Government Laboratory High School,school,23.73685,90.38133,পিলখানা,DMA-DHN-003
+N:11922086094,The International Driving School,school,23.74821,90.38033,Kalabagan Area,DMA-DHN-003
+N:11834701215,"YWCA Higher Secondary Girls School, Green Corner, Green Square Road, Dhaka",school,23.74298,90.38522,কাঠালবাগান,DMA-DHN-003
+W:438602398,Saalim Wisdom School,school,23.74165,90.38199,কলাবাগান,DMA-DHN-003
+N:1735387947,Iranian International School,school,23.73959,90.37862,জিগাতলা,DMA-DHN-003
+N:12012303329,Iranian International School,school,23.73945,90.37869,ধানমন্ডি,DMA-DHN-003
+N:3528984477,Just International School,school,23.74367,90.37001,জিগাতলা,DMA-DHN-003
+N:13266865265,"Radda MCH-FP Centre (Mirpur-10), Hospital",hospital,23.80735,90.37003,মিরপুর ১০,DMA-MDP-007
+N:11947042146,DR. AZMAL HOSPITAL LTD.,hospital,23.80898,90.36723,মিরপুর,DMA-MDP-007
+N:8356460312,Mirpur Eye Hospital,hospital,23.80932,90.3682,মিরপুর ১০,DMA-MDP-007
+N:3732390817,Al-Helal Hospital,hospital,23.80276,90.37064,কাজীপাড়া,DMA-MDP-007
+N:11939914491,Islami Bank Hospital,hospital,23.81879,90.36513,মিরপুর ৭,DMA-MDP-007
+N:12809436001,OGSB HOSPITAL ওজিএসবি হাসপাতাল,hospital,23.80818,90.38215,সেনপাড়া পর্বতা,DMA-MDP-007
+N:9611393565,Bangladesh Eye Hospital,hospital,23.80149,90.35441,শাহ আলী বাগ,DMA-MDP-007
+N:13260875280,"Zakia memorial Hospital LTD, Hospital",hospital,23.79923,90.35516,শাহ আলী বাগ,DMA-MDP-007
+N:12196751278,Brac Clinic,clinic,23.8176,90.37339,Taltola Slum,DMA-MDP-007
+W:372785910,Surjer Hasi Clinic,clinic,23.81858,90.38065,মিরপুর ১১,DMA-MDP-007
+N:3810926785,অ্যাপোলো ডেন্টাল ক্লিনিক এন্ড মেডিকেল কেয়ার,clinic,23.81035,90.37527,মিরপুর ১০,DMA-MDP-007
+N:3810805552,মেরী স্টোপস ক্লিনিক,clinic,23.81376,90.37257,মিরপুর ১১,DMA-MDP-007
+W:376353546,জিএইচটি ওকেআইডি হেলথ্ ক্লিনিক,clinic,23.81483,90.37324,মিরপুর ১১,DMA-MDP-007
+N:4322832177,Active Social welfare Society Health Clinic(একটিভ সোশাল ওয়েলফেয়ার সোসাইটি হেলথ ক্লিনিক),clinic,23.81743,90.36836,Mirpur-11,DMA-MDP-007
+N:4322833030,PDAP Clinic(পি ডি এ পি ক্লিনিক),clinic,23.81721,90.36635,Mirpur-11,DMA-MDP-007
+W:268587652,National Bangla High School,school,23.80521,90.36246,বড়বাগ,DMA-MDP-007
+N:8622546852,Charulata International School,school,23.8086,90.37322,মিরপুর ১০,DMA-MDP-007
+R:6370535,Mirpur Bangla High school,school,23.8142,90.3678,মিরপুর,DMA-MDP-007
+N:9523863298,Holy Vision International School,school,23.80259,90.37885,কাজীপাড়া,DMA-MDP-007
+W:1506803635,Government Rupnagar Model School and College,school,23.81524,90.35465,পল্লবী,DMA-MDP-007
+N:12196511733,Sopnil Labratory School,school,23.82031,90.3809,Baouniabad Slum,DMA-MDP-007
+W:368134714,ঢাকা ওয়াই এমসিএ স্কুল,school,23.80518,90.36687,সেনপাড়া পর্বতা,DMA-MDP-007
+N:4407994656,মিরপুর শাপলা স্কুল,school,23.81625,90.3714,Mirpur-11,DMA-MDP-007
+N:12086867999,"RMC Hospital, Hospital",hospital,23.86983,90.39979,উত্তরা,DMA-UTT-011
+N:12278513242,Uttara Lake View Specialized Hospital (Pvt.) LTD,hospital,23.87844,90.39405,উত্তরা,DMA-UTT-011
+N:13986125001,Shaheed Monsur Ali medical college and hospital,hospital,23.87894,90.39266,উত্তরা,DMA-UTT-011
+N:2697236496,Uttara Community Hospital,hospital,23.86916,90.40411,সেক্টর ৪,DMA-UTT-011
+N:3907717965,Uttara Cresent Hospital,hospital,23.86686,90.39551,উত্তরা,DMA-UTT-011
+N:9623365111,Lubana General Hospital & Uttara Cardiac Center,hospital,23.87033,90.39068,উত্তরা,DMA-UTT-011
+N:12104110385,Tongi Gonosastho Hospital,hospital,23.88435,90.39648,চেরাগ আলী,DMA-UTT-011
+N:13798510101,GUK EYE HOSPITAL,hospital,23.87369,90.38834,উত্তরা,DMA-UTT-011
+N:4272686489,Parashmoni laboratory school.,school,23.87293,90.39669,উত্তরা,DMA-UTT-011
+W:499602741,Malekabanu Ideal School,school,23.87805,90.40174,উত্তরা,DMA-UTT-011
+N:12086910705,"Azampur Darul Ulum Madrasa, Religious school",school,23.86872,90.40163,সেক্টর ৪,DMA-UTT-011
+N:8857848897,Mastermind School Uttara Branch,school,23.86917,90.3884,উত্তরা,DMA-UTT-011
+N:12104120403,"Monnoo textile mills high school,School administration office",school,23.88641,90.39873,চেরাগ আলী,DMA-UTT-011
+N:11111064735,"Scholastica School Junior Campus Uttara Sector-04, Uttara , Dhaka",school,23.8627,90.40217,সেক্টর ৪,DMA-UTT-011
+N:11111058556,Scholastica School Uttara Junior Campus,school,23.86248,90.39495,উত্তরা,DMA-UTT-011
+N:391699659,Int. Turkish Hope High School,school,23.86185,90.40306,সেক্টর ৪,DMA-UTT-011
+N:12438469002,Salman Hospital and Diagnosis center,hospital,23.70435,90.44626,শেখদি,DMA-JTR-002
+N:11740567176,Safa Marwa Hospital Jatrabari,hospital,23.7108,90.43384,যাত্রাবাড়ী,DMA-JTR-002
+N:11722235514,"Al-Hakim eye hospital and Phaco Center, Hospital, Haque Plaza, Dhaka",hospital,23.70701,90.43451,ধোলাইরপাড়,DMA-JTR-002
+N:11726754389,"Best One Hijama Center, Hospital, Samiullah Plaza, Sahid Faruq Sarak, Dhaka",hospital,23.71003,90.43321,যাত্রাবাড়ী,DMA-JTR-002
+N:11726749096,"Al Baraka Diagnostic Complex ltd, Hospital, Rahman Plaza, Shahid Faruk Sarak, Jatrabari, Dhaka",hospital,23.70982,90.43316,যাত্রাবাড়ী,DMA-JTR-002
+N:11716250560,"Al Bayt Hospital, Hospital, Dhaka - Mawa Hwy, Dhaka",hospital,23.70533,90.43454,ধোলাইরপাড়,DMA-JTR-002
+N:11716225063,"Asia Digital Eye Hospital, South Jatrabari, West Side of Dholaipar Flyover Toll Plaza, Dhaka",hospital,23.70386,90.43485,ধোলাইরপাড়,DMA-JTR-002
+N:11716297664,"Medi Bangla General Hospital, Hospital, New Road, Dhaka",hospital,23.70567,90.43233,দয়াগঞ্জ,DMA-JTR-002
+N:11740489629,"Bangladesh Water Development Board Primary School, South Jatrabari, Dhaka",school,23.70734,90.43569,ধোলাইরপাড়,DMA-JTR-002
+N:11740536192,"Metropolitan School & College, South Jatrabari, Dhaka",school,23.70851,90.43524,ধোলাইরপাড়,DMA-JTR-002
+N:11716248122,"Scholar Pre-Cadet & High School, Dhaka - Barisal Highway, Dhaka",school,23.70632,90.43456,ধোলাইরপাড়,DMA-JTR-002
+N:7732902776,Shamsul Islam Ideal School and College,school,23.7018,90.44738,দনিয়া,DMA-JTR-002
+N:4327682464,City Ideal School,school,23.70307,90.4508,শেখদি,DMA-JTR-002
+W:332599781,Dolairpar High School,school,23.70288,90.43392,ধোলাইরপাড়,DMA-JTR-002
+W:590948589,Jatrabari Ideal High School,school,23.71137,90.42976,যাত্রাবাড়ী,DMA-JTR-002
+N:12057095383,Rose Garden High School Main Branch,school,23.71648,90.431,সায়দাবাদ,DMA-JTR-002
+N:4388781962,Nibedita General Hospital,hospital,23.71794,90.41599,ওয়ারী,DMA-BRD-005
+N:11801270751,"Ahmed Specialized Hospital, Mazed Sardar Road, Nimtoli Ln, Dhaka",hospital,23.72368,90.40097,বংশাল,DMA-BRD-005
+N:11801317395,"Chowdhury General Hospital, Nazimuddin Rd, Dhaka",hospital,23.72328,90.40037,বকশীবাজার,DMA-BRD-005
+W:103973022,Arafat General Hospital,hospital,23.72433,90.3991,বকশীবাজার,DMA-BRD-005
+W:234110229,Diabetic Hospital,hospital,23.72196,90.39903,বকশীবাজার,DMA-BRD-005
+N:11765666261,"Dhaka Mohanagar General Hospital, Babubazar Bridge, Dhaka",hospital,23.71408,90.40514,তাঁতি বাজার,DMA-BRD-005
+N:12002696339,"SKN Health services, Hospital",hospital,23.73748,90.40757,সেগুনবাগিচা,DMA-BRD-005
+N:6517499159,Railway General Hospital,hospital,23.7364,90.42359,কমলাপুর,DMA-BRD-005
+N:266105919,Motijheel Model High School and College,school,23.73296,90.42403,কমলাপুর,DMA-BRD-005
+W:442878397,Narinda Govt. High School,school,23.71467,90.42089,নারিন্দা,DMA-BRD-005
+N:11786444632,"Evergreen Education School ~ Wari, Joykali Mondir Road, Wari, Dhaka",school,23.72111,90.41729,গুলিস্তান,DMA-BRD-005
+R:8665454,Birsrestha Motiur Rahman Govt High School,school,23.71942,90.40385,বংশাল,DMA-BRD-005
+N:11768485990,"Dholaikhal Madrasa, Religious school, Goal Ghat Lane, Dhaka",school,23.71367,90.41407,দয়াগঞ্জ,DMA-BRD-005
+N:11801311808,"Paranpur A. Rouf Memorial School & College, Hosseni Dalan Road, Dhaka",school,23.72364,90.39952,বকশীবাজার,DMA-BRD-005
+N:6419013794,T&T University School and College,school,23.73279,90.41954,মতিঝিল,DMA-BRD-005
+N:11765643667,"Hammadia High School, Naya Bazar, Dhaka",school,23.71384,90.40455,আরমানিটোলা,DMA-BRD-005
+W:1085151494,"Islami Bank Hospital, Motijheel",hospital,23.738,90.42235,কমলাপুর,DMA-MOT-012
+N:12055149772,"Friends Care Hospital Ltd, Hospital",hospital,23.73061,90.42879,গোলাপবাগ,DMA-MOT-012
+N:12039836012,BNK Hospital Limited,hospital,23.74352,90.41608,রাজারবাগ,DMA-MOT-012
+N:12057076841,Al -Falah Genarel Hospital & Diagnostic Center,hospital,23.72194,90.42895,গোলাপবাগ,DMA-MOT-012
+W:499441489,মুগদা মেডিকেল কলেজ ও হাসপাতাল,hospital,23.73237,90.43004,মুগদা,DMA-MOT-012
+N:4389421503,প্যান প্যাসিফিক হাসপাতাল,hospital,23.73805,90.42226,কমলাপুর,DMA-MOT-012
+N:12041458611,Motijheel Government Girls High School,school,23.7383,90.42115,কমলাপুর,DMA-MOT-012
+N:12041472918,Motijheel Government Boys High School,school,23.73861,90.42034,কমলাপুর,DMA-MOT-012
+N:12028985686,Willes Little Flower School And College,school,23.73821,90.40731,সেগুনবাগিচা,DMA-MOT-012
+N:12055136614,Dharmaragika High School,school,23.7355,90.43007,কমলাপুর,DMA-MOT-012
+N:12033287066,Gazi Samsun Nesa Girls High School,school,23.74398,90.40783,সিদ্ধেশ্বরী,DMA-MOT-012
+N:11888938176,Ruonagar Central Hospital and Diagnoatics Center,hospital,23.81706,90.35611,পল্লবী,DMA-MDP-019
+N:4432181774,Regent Hospital Ltd(রিজেন্ট হসপিটাল লিমিটেড),hospital,23.82775,90.36386,N/A,DMA-MDP-019
+N:12216061701,Mirpur general hospital,hospital,23.82077,90.3673,মিরপুর ১২,DMA-MDP-019
+N:12823844802,Zara health care hospital diagnostic center জারা হেলথ কেয়ার হাসপাতাল ও ডায়াগনস্টিক সেন্টার,hospital,23.82481,90.36877,মিরপুর ১২,DMA-MDP-019
+N:3740064551,Eye hospital,hospital,23.81665,90.36746,মিরপুর,DMA-MDP-019
+N:12198821913,Alo Clinic,clinic,23.82851,90.35691,Duaripara East,DMA-MDP-019
+N:4331663803,Layla dental clinic(লায়লা ডেন্টাল ক্লিনিক),clinic,23.8212,90.36513,Mirpur-11,DMA-MDP-019
+N:4432181760,Pallabi Dental Clinic(পল্লবী ডেন্টাল ক্লিনিক),clinic,23.82297,90.36409,N/A,DMA-MDP-019
+N:4432181692,Holy Crisent School and College,school,23.82369,90.35709,N/A,DMA-MDP-019
+N:1723621140,Mother Teresa Catholic School,school,23.82458,90.36342,পল্লবী,DMA-MDP-019
+N:4432181540,BRAC Pre-Primary School(ব্রাক প্রি-প্রাইমারী স্কুল),school,23.82692,90.35739,N/A,DMA-MDP-019
+N:4432181555,Candour International School(ক্যানডর ইন্টারন্যাশনাল স্কুল),school,23.8251,90.36499,N/A,DMA-MDP-019
+N:4331663686,Eden Mats (Eden Medical Assistant Training School)(ইডেন ম্যাটস ( ইডেন মেডিকেল এসিস্ট্যান্ট ট্রেনিং স্কুল)),school,23.82092,90.36641,Mirpur-11,DMA-MDP-019
+N:4432181775,Renaissanace Junior High School(রেনেসাঁ জুনিয়র হাই স্কুল),school,23.82602,90.36663,N/A,DMA-MDP-019

@@ -1,0 +1,38 @@
+site_id,name,site_type,dma_id,lat,lon,data_origin
+SITE-001,Mohammadpur Community Clinic,clinic,DMA-GUL-014,23.7551,90.3695,original_datapack
+SITE-002,Beribadh Govt Primary School,school,DMA-GUL-014,23.7578,90.3672,original_datapack
+SITE-003,Dhanmondi Diagnostic Center,clinic,DMA-DHN-003,23.745,90.381,original_datapack
+SITE-004,Mirpur-10 High School,school,DMA-MDP-007,23.8075,90.3675,original_datapack
+SITE-005,Jatrabari General Hospital,hospital,DMA-JTR-002,23.711,90.442,original_datapack
+SITE-OSM-001,Nibedita General Hospital,hospital,DMA-BRD-005,23.7179,90.416,osm_photon_extension
+SITE-OSM-002,"Evergreen Education School ~ Wari, Joykali Mondir Road, Wari, Dhaka",school,DMA-BRD-005,23.7211,90.4173,osm_photon_extension
+SITE-OSM-003,Birsrestha Motiur Rahman Govt High School,school,DMA-BRD-005,23.7194,90.4038,osm_photon_extension
+SITE-OSM-004,"Ahmed Specialized Hospital, Mazed Sardar Road, Nimtoli Ln, Dhaka",hospital,DMA-BRD-005,23.7237,90.401,osm_photon_extension
+SITE-OSM-005,Green View Clinic,clinic,DMA-DHN-003,23.7445,90.385,osm_photon_extension
+SITE-OSM-006,Anwar Khan Modern Medical College Hospital,hospital,DMA-DHN-003,23.7453,90.382,osm_photon_extension
+SITE-OSM-007,The International Driving School,school,DMA-DHN-003,23.7482,90.3803,osm_photon_extension
+SITE-OSM-008,Labaid Cancer Hospital,hospital,DMA-DHN-003,23.7456,90.3854,osm_photon_extension
+SITE-OSM-009,Apollo Clinic,clinic,DMA-GUL-014,23.7494,90.369,osm_photon_extension
+SITE-OSM-010,Bangladesh Eye Hospital,hospital,DMA-GUL-014,23.7518,90.3674,osm_photon_extension
+SITE-OSM-011,Averroes International School,school,DMA-GUL-014,23.7574,90.369,osm_photon_extension
+SITE-OSM-012,Wheaton International School,school,DMA-GUL-014,23.7571,90.3701,osm_photon_extension
+SITE-OSM-013,Salman Hospital and Diagnosis center,hospital,DMA-JTR-002,23.7044,90.4463,osm_photon_extension
+SITE-OSM-014,"Bangladesh Water Development Board Primary School, South Jatrabari, Dhaka",school,DMA-JTR-002,23.7073,90.4357,osm_photon_extension
+SITE-OSM-015,"Metropolitan School & College, South Jatrabari, Dhaka",school,DMA-JTR-002,23.7085,90.4352,osm_photon_extension
+SITE-OSM-016,"Al-Hakim eye hospital and Phaco Center, Hospital, Haque Plaza, Dhaka",hospital,DMA-JTR-002,23.707,90.4345,osm_photon_extension
+SITE-OSM-017,অ্যাপোলো ডেন্টাল ক্লিনিক এন্ড মেডিকেল কেয়ার,clinic,DMA-MDP-007,23.8104,90.3753,osm_photon_extension
+SITE-OSM-018,"Radda MCH-FP Centre (Mirpur-10), Hospital",hospital,DMA-MDP-007,23.8074,90.37,osm_photon_extension
+SITE-OSM-019,ঢাকা ওয়াই এমসিএ স্কুল,school,DMA-MDP-007,23.8052,90.3669,osm_photon_extension
+SITE-OSM-020,DR. AZMAL HOSPITAL LTD.,hospital,DMA-MDP-007,23.809,90.3672,osm_photon_extension
+SITE-OSM-021,Alo Clinic,clinic,DMA-MDP-019,23.8285,90.3569,osm_photon_extension
+SITE-OSM-022,Ruonagar Central Hospital and Diagnoatics Center,hospital,DMA-MDP-019,23.8171,90.3561,osm_photon_extension
+SITE-OSM-023,Holy Crisent School and College,school,DMA-MDP-019,23.8237,90.3571,osm_photon_extension
+SITE-OSM-024,BRAC Pre-Primary School(ব্রাক প্রি-প্রাইমারী স্কুল),school,DMA-MDP-019,23.8269,90.3574,osm_photon_extension
+SITE-OSM-025,Railway General Hospital,hospital,DMA-MOT-012,23.7364,90.4236,osm_photon_extension
+SITE-OSM-026,T&T University School and College,school,DMA-MOT-012,23.7328,90.4195,osm_photon_extension
+SITE-OSM-027,Motijheel Model High School and College,school,DMA-MOT-012,23.733,90.424,osm_photon_extension
+SITE-OSM-028,Motijheel Government Boys High School,school,DMA-MOT-012,23.7386,90.4203,osm_photon_extension
+SITE-OSM-029,"RMC Hospital, Hospital",hospital,DMA-UTT-011,23.8698,90.3998,osm_photon_extension
+SITE-OSM-030,Parashmoni laboratory school.,school,DMA-UTT-011,23.8729,90.3967,osm_photon_extension
+SITE-OSM-031,Malekabanu Ideal School,school,DMA-UTT-011,23.8781,90.4017,osm_photon_extension
+SITE-OSM-032,Uttara Lake View Specialized Hospital (Pvt.) LTD,hospital,DMA-UTT-011,23.8784,90.394,osm_photon_extension

@@ -1,0 +1,16 @@
+wo_id,dma_id,opened_at,type,status,priority_hint,sla_hours_remaining,assignee_role,closed_at,resolution_code,notes,data_origin,opened_age_days,assignee_role_clean,assignee_role_known,is_open_or_active,is_sla_urgent,is_review_only_type
+WO-8001,DMA-GUL-014,2025-10-21T07:30:00Z,suspected_leak,closed,high,12.0,crew_lead_night,2025-10-24T22:15:00Z,leak_repaired,Service ferrule clamp repaired.,generated_wo_history_v1,41.44,crew_lead_night,True,False,False,False
+WO-8002,DMA-JTR-002,2025-10-27T09:00:00Z,suspected_leak,closed,high,18.0,crew_lead_day,2025-10-31T16:40:00Z,leak_repaired,Sub-main joint tightened after acoustic fix.,generated_wo_history_v1,35.38,crew_lead_day,True,False,False,False
+WO-8003,DMA-UTT-011,2025-10-30T11:00:00Z,meter_audit,closed,medium,60.0,meter_audit_team,2025-10-31T13:20:00Z,data_artifact,Confirmed bulk billing batch rollup; no leak.,generated_wo_history_v1,32.29,meter_audit_team,True,False,False,False
+WO-8004,DMA-DHN-003,2025-11-03T10:15:00Z,pressure_survey,closed,medium,40.0,crew_lead_day,2025-11-05T15:00:00Z,leak_repaired,Minor valve gland seepage repaired.,generated_wo_history_v1,28.32,crew_lead_day,True,False,False,False
+WO-8005,DMA-BRD-005,2025-11-06T08:00:00Z,suspected_leak,closed,high,24.0,crew_lead_night,2025-11-09T23:10:00Z,leak_repaired,Night acoustic check localized joint leak.,generated_wo_history_v1,25.42,crew_lead_night,True,False,False,False
+WO-8006,DMA-MOT-012,2025-11-10T12:00:00Z,meter_audit,closed,low,96.0,meter_audit_team,2025-11-11T10:30:00Z,data_artifact,Commercial billing reconciliation batch.,generated_wo_history_v1,21.25,meter_audit_team,True,False,False,False
+WO-8007,DMA-MDP-019,2025-11-13T07:00:00Z,suspected_leak,closed,high,20.0,zone_engineer_mirpur,2025-11-16T17:45:00Z,leak_repaired,Branch tee replacement completed.,generated_wo_history_v1,18.46,zone_engineer_mirpur,True,False,False,False
+WO-8008,DMA-JTR-002,2025-11-15T14:00:00Z,meter_audit,closed,low,84.0,meter_audit_team,2025-11-16T11:00:00Z,data_artifact,Monthly meter batch artifact verified.,generated_wo_history_v1,16.17,meter_audit_team,True,False,False,False
+WO-8009,DMA-UTT-011,2025-11-20T09:30:00Z,illegal_connection_review,closed,low,110.0,,2025-11-23T14:00:00Z,no_leak_found,Review category only; field check found metered construction tank.,generated_wo_history_v1,11.35,,False,False,False,True
+WO-8010,DMA-BRD-005,2025-11-26T06:00:00Z,pressure_survey,in_progress,medium,54.0,crew_lead_day,,,Routine boundary pressure logger verification.,generated_wo_history_v1,5.5,crew_lead_day,True,True,False,False
+WO-8011,DMA-MDP-019,2025-11-28T10:00:00Z,illegal_connection_review,open,low,92.0,,,,Review category only; awaiting boundary meter audit.,generated_wo_history_v1,3.33,,False,True,False,True
+WO-8831,DMA-GUL-014,2025-11-18T08:00:00Z,suspected_leak,open,high,36.0,crew_lead_night,,,,original_datapack,13.42,crew_lead_night,True,True,True,False
+WO-9012,DMA-MDP-007,2025-11-25T10:00:00Z,pressure_survey,assigned,medium,72.0,zone_engineer_mirpur,,,,original_datapack,6.33,zone_engineer_mirpur,True,True,False,False
+WO-9100,DMA-DHN-003,2025-11-29T14:00:00Z,meter_audit,open,low,120.0,,,,,original_datapack,2.17,,False,True,False,False
+WO-9155,DMA-JTR-002,2025-11-30T06:00:00Z,suspected_leak,open,medium,48.0,,,,,original_datapack,1.5,,False,True,True,False

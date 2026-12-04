@@ -1,0 +1,2 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag,is_intraday_overlay,avg_hourly_inflow_kl_h,apparent_loss_kl,apparent_loss_pct,night_to_avg_ratio,is_billing_batch_flag,is_stale_or_estimated,is_negative_apparent_loss,invariant_night_below_avg_inflow
+DMA-GUL-014,2025-12-02T00:00:00Z,707.0,18.9,745.0,ok,,False,31.0417,38.0,0.051,0.6089,False,False,False,True

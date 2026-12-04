@@ -1,0 +1,5 @@
+wo_id,dma_id,opened_at,type,status,priority_hint,sla_hours_remaining,assignee_role,opened_age_days,assignee_role_clean,assignee_role_known,is_open_or_active,is_sla_urgent,is_review_only_type,closed_at,resolution_code,notes
+WO-8831,DMA-GUL-014,2025-11-18T08:00:00Z,suspected_leak,closed,high,36.0,crew_lead_night,13.42,crew_lead_night,True,False,False,False,2025-12-01T20:15:00Z,leak_repaired,Acoustic survey confirmed joint leak; clamped.
+WO-9012,DMA-MDP-007,2025-11-25T10:00:00Z,pressure_survey,assigned,medium,72.0,zone_engineer_mirpur,6.33,zone_engineer_mirpur,True,True,False,False,,,
+WO-9100,DMA-DHN-003,2025-11-29T14:00:00Z,meter_audit,open,low,120.0,,2.17,,False,True,False,False,,,
+WO-9155,DMA-JTR-002,2025-11-30T06:00:00Z,suspected_leak,open,medium,48.0,,1.5,,False,True,True,False,,,
