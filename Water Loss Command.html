@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Water Loss Command</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230e6479'/%3E%3Cpath d='M16 7c-3.5 5-6 8.2-6 11.2a6 6 0 0 0 12 0C22 15.2 19.5 12 16 7z' fill='%23fff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -46,7 +47,7 @@ button:focus-visible,.row:focus-visible,.tile:focus-visible,a:focus-visible,sele
 .pill.neu{background:var(--accbg);color:var(--acc)}
 .pill.mute{background:#efede8;color:var(--mute)}
 .right{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,37,40,.05)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,37,40,.05);min-width:0;overflow-wrap:anywhere}
 .panel h2{font-size:16px;font-weight:600;margin:0 0 12px}
 dl{margin:0;display:grid;grid-template-columns:135px 1fr;gap:8px 14px;font-size:15px}
 dt{color:var(--mute);font-weight:500}
@@ -68,13 +69,16 @@ dd{margin:0}
 .btn.ghost{background:#fff;color:var(--acc);border-color:#c6d5d8}
 .btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-select,input{font:inherit;font-size:14px;min-height:36px;line-height:1.25;padding:6px 10px;border-radius:8px;border:1px solid #d9d7d0;background:#fff;color:var(--ink)}
-select{appearance:none;-webkit-appearance:none;padding:6px 36px 6px 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23667276' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
+select,input{font:inherit;font-size:14px;min-height:36px;line-height:1.25;padding:6px 10px;border-radius:8px;border:1px solid #d9d7d0;background:#fff;color:var(--ink);max-width:100%}
+select{cursor:pointer}
 input[type=text],input:not([type]){min-width:200px}
 .log{list-style:none;margin:0;padding:0;font-size:14px}
-.log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:92px 1fr;gap:10px}
+.log li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:start}
+.log.log-ingest li{grid-template-columns:minmax(180px,max-content) minmax(0,1fr);gap:6px 14px}
 .log li:first-child{border-top:0}
-.log time{color:var(--mute);font-variant-numeric:tabular-nums}
+.log li>*{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.log time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.log code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.45;background:#f5f4ef;padding:6px 8px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .lang{display:inline-flex;gap:4px;margin-bottom:8px}
 .lang button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute);padding:3px 10px;border-radius:99px;cursor:pointer}
@@ -95,6 +99,7 @@ input[type=text],input:not([type]){min-width:200px}
 .kv-box b{display:block;font-size:18px;color:var(--ink)}
 .kv-box span{font-size:12px;color:var(--mute)}
 @media (max-width:740px){.map-grid{grid-template-columns:1fr}}
+@media (max-width:600px){.log li,.log.log-ingest li{grid-template-columns:1fr;gap:3px}.log time{white-space:normal}}
 @media (max-width:520px){dl{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 40px}.row{grid-template-columns:32px 1fr}.right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}.ctl-nav{margin-left:0}}
 </style>
 </head>
@@ -430,13 +435,39 @@ function svgFallbackHtml(d) {
 
   const siteMarks = sites.map(s => `<rect x="${px(s.lon)-3.5}" y="${py(s.lat)-3.5}" width="7" height="7" rx="1.5" fill="#85590f" stroke="#fff" stroke-width="1"><title>${esc(s.name)} (${esc(s.site_type || s.type)})</title></rect>`).join("");
   const reportMarks = rpts.map(r => `<circle cx="${px(r.lon).toFixed(1)}" cy="${py(r.lat).toFixed(1)}" r="3.5" fill="#7c3aed" fill-opacity="0.85" stroke="#fff" stroke-width="0.8"><title>${esc(r.report_id)} · ${esc(r.lang)} · cluster ${esc(r.cluster_id)} (x${r.cluster_size})</title></circle>`).join("");
+  const ptsXY = cs.map(c => ({ cx: px(c.lon), cy: py(c.lat), r: c.score >= 50 ? 10 : 8 }));
+  const placedBoxes = ptsXY.map(p => ({ x1: p.cx - p.r - 2, y1: p.cy - p.r - 2, x2: p.cx + p.r + 2, y2: p.cy + p.r + 2 }));
+  const overlapArea = (a, b) => {
+    const ix = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+    const iy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+    return ix * iy;
+  };
   const nodes = cs.map((c, i) => {
-    const x = px(c.lon).toFixed(1), y = py(c.lat).toFixed(1);
+    const p = ptsXY[i], x = p.cx.toFixed(1), y = p.cy.toFixed(1), r = p.r;
     const fill = c.status === "Closed" ? "#2d6a4b" : c.review ? "#a23a31" : c.score >= 50 ? "#0e6479" : "#667276";
-    const r = c.score >= 50 ? 10 : 8;
+    const lbl = c.id.replace("DMA-", "");
+    const lw = lbl.length * 6.8 + 4, lh = 13;
+    const cands = [
+      { ax: p.cx + r + 5, ay: p.cy + 4, anchor: "start", bx: p.cx + r + 5, by: p.cy - 8 },
+      { ax: p.cx - r - 5, ay: p.cy + 4, anchor: "end", bx: p.cx - r - 5 - lw, by: p.cy - 8 },
+      { ax: p.cx, ay: p.cy - r - 5, anchor: "middle", bx: p.cx - lw / 2, by: p.cy - r - 5 - lh },
+      { ax: p.cx, ay: p.cy + r + 13, anchor: "middle", bx: p.cx - lw / 2, by: p.cy + r + 2 },
+      { ax: p.cx + r + 4, ay: p.cy - r + 2, anchor: "start", bx: p.cx + r + 4, by: p.cy - r - 10 },
+      { ax: p.cx + r + 4, ay: p.cy + r + 9, anchor: "start", bx: p.cx + r + 4, by: p.cy + r - 3 },
+      { ax: p.cx - r - 4, ay: p.cy - r + 2, anchor: "end", bx: p.cx - r - 4 - lw, by: p.cy - r - 10 },
+      { ax: p.cx - r - 4, ay: p.cy + r + 9, anchor: "end", bx: p.cx - r - 4 - lw, by: p.cy + r - 3 }
+    ];
+    let best = cands[0], bestPen = Infinity;
+    for (const cd of cands) {
+      const box = { x1: cd.bx, y1: cd.by, x2: cd.bx + lw, y2: cd.by + lh };
+      let pen = (box.x1 < 6 || box.x2 > Wpx - 6 || box.y1 < 6 || box.y2 > Hpx - 6) ? 10000 : 0;
+      for (const pb of placedBoxes) pen += overlapArea(box, pb);
+      if (pen < bestPen) { bestPen = pen; best = cd; }
+    }
+    placedBoxes.push({ x1: best.bx, y1: best.by, x2: best.bx + lw, y2: best.by + lh });
     return `<g style="cursor:pointer" data-go="case" data-id="${esc(c.id)}">
       <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2"><title>#${i+1} ${esc(c.id)} · ${esc(c.area)}</title></circle>
-      <text x="${Number(x)+r+4}" y="${Number(y)+4}" font-size="11" font-weight="600" fill="#1c2528">${esc(c.id.replace("DMA-",""))}</text>
+      <text x="${best.ax.toFixed(1)}" y="${best.ay.toFixed(1)}" text-anchor="${best.anchor}" font-size="11" font-weight="600" fill="#1c2528" style="paint-order:stroke;stroke:#f4f3ee;stroke-width:3px;stroke-linejoin:round">${esc(lbl)}</text>
     </g>`;
   }).join("");
 
@@ -692,7 +723,7 @@ function systemView(d) {
   </div>
   <div class="panel">
     <h2>Rejected ingest log (${rej.length} rows · PII-redacted)</h2>
-    <ul class="log">${rej.map(x => `<li><time>${esc(x.source_file)} #${x.row_index}</time><span><b>${esc(x.dma_id || "(blank)")}</b>: ${esc(x.error_reasons)}</span></li>`).join("")}</ul>
+    <ul class="log log-ingest">${rej.map(x => `<li><time>${esc(x.source_file)} #${x.row_index}</time><span><b>${esc(x.dma_id || "(blank)")}</b>: ${esc(x.error_reasons)}</span></li>`).join("")}</ul>
   </div>
   <div class="panel">
     <h2>Recent structured JSON logs (PII-redacted)</h2>

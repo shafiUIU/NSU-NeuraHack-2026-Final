@@ -32,9 +32,11 @@ jobs:
         run: python tests/run_tests.py
 
       - name: Verify CLI Scenario B & C replay
+        env:
+          WATERLOSS_PREFER_GPU: "0"
         run: |
-          python -m backend.engine.service --scenario B > /dev/null
-          python -m backend.engine.service --scenario C > /dev/null
+          python -m backend.engine.service --scenario B | grep -q 'DMA-DHN-003'
+          python -m backend.engine.service --scenario C | grep -q 'DMA-GUL-014'
 
   docker-compose-smoke:
     name: Docker Compose Build & Health Smoke Test
@@ -59,7 +61,12 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8000/health | grep -q '"engine_loaded":true'
           curl -fsS -X POST http://127.0.0.1:8000/api/scenarios/B/replay | grep -q 'DMA-DHN-003'
+          curl -fsS -X POST http://127.0.0.1:8000/api/scenarios/C/replay | grep -q 'DMA-GUL-014'
           curl -fsS http://127.0.0.1:8000/metrics | grep -q 'requests_total'
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
 
       - name: Stop container
         if: always()

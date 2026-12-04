@@ -75,3 +75,4 @@ python load_test/run_load_test.py
 - Concurrent load-test report: [`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)
 - Architecture diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([`docs/architecture.png`](docs/architecture.png))
 - Automated CI pipeline: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (`tests/run_tests.py` + `docker compose` build & `/health` smoke check)
+- 4-minute judge demonstration runbook: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)

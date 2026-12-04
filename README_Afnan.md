@@ -1,1 +1,0 @@
-# NSU-NeuraHack-2026-Final
