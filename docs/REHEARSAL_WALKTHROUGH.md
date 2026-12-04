@@ -98,6 +98,27 @@
   - **D — Heat + Leak (`DMA-MDP-007`):** Daytime jump (`+6.4%`) + persistent night loss (`24.3 kL/h`) generates **Multi-cause Narrative** (`64%` conf).
   - **E — Case Closure (`DMA-GUL-014` / `WO-8831`):** Closes `WO-8831` (`leak_repaired`), preserves `owner="crew_lead_night"`, frees **`CREW-N2`**, moves to **`Closed`** (`88%` conf, Rank #8), schedules 72h monitor.
 
+#### Deep Meaning of Scenario B vs. Scenario C (Water Physics, Failure Modes & AI Logic)
+Scenario **B** and Scenario **C** sit on **opposite boundaries of trustworthy decision intelligence** (which is why judges pick one or ask to combine both on a tie):
+
+- **Scenario B (`B · Report flood`) — False-Positive Trap: *Loud Social Noise vs. Calm Pipe Physics***
+  - **What Physically Happened (`citizen_reports_burst.csv` + `dma_metrics_overlay.csv`):** Inside just `18` minutes (`17:00–17:18 UTC`), **10 sudden complaints** arrive around Dhanmondi 27 (`DMA-DHN-003`) mixing Bangla (`"ধানমন্ডি ২৭-এ পানি নেই"`), English (`"Dhanmondi 27 no water"`), and a tricky negation (`RPT-B-0006`: `"জলাবদ্ধতা না পানি নেই"` = *NOT rain waterlogging — no water*), with missing GPS/hints on 3 rows. Meanwhile, at `18:00 UTC`, bulk pipe meters show **zero hydraulic anomaly** (`inflow_kl = 391.5`, `night_flow_kl_h = 12.4 kL/h`, `metered = 382.0` — identical to baseline) and Open-Meteo records **`0.0 mm` rain over 7 days**.
+  - **Why Naive AI Gets Tricked:**
+    1. *Volume Illusion:* Counting raw posts (`11` total) makes 1 localized complaint echoed 8 times look **10× more severe** than a silent main break near a hospital. Keyword filters also misread `"জলাবদ্ধতা"` as rain flooding instead of catching the negation `"না"`.
+    2. *Physics Contradiction:* A major underground pipe rupture cannot leak thousands of liters without lifting zone `inflow_kl` and `night_flow_kl_h`. When citizens report dry taps while bulk meters stay flat, the real cause is a viral echo, a small local shut valve, or a tiny service-line fault below DMA meter sensitivity—**tearing up the street with excavators wastes an entire night shift**.
+  - **How We Solve It:** Role 3 normalizes text, catches Banglish tagged `"en"`, overrides drainage negation, maps landmarks, and deduplicates via **Union-Find** (`11 -> 3` clusters, `dup_ratio = 0.727`). **Fusion** spots the contradiction (`reports` high vs `night_flow` flat), lowers certainty (`Confidence 38%`), flips `review_required = True`, hard-blocks heavy digging (`CREW-N2`, `HTTP 409`), and sends a light acoustic verification crew (`CREW-N1`) first.
+  - **Demo Clicks:** **`B · Report flood`** -> **`Queue`** (`DMA-DHN-003`) -> **`Ward map`** (`5 -> 15` pins) -> **`Why this rank`** + **`Dhaka weather`** (`0.0 mm`).
+
+- **Scenario C (`C · Stale pressure`) — False-Negative & Timestamp Trap: *Broken Telemetry vs. Truthful Uncertainty***
+  - **What Physically Happened (`pressure_feed_status.json`):** At `18:00 UTC`, `SNS-GUL-14A` (`DMA-GUL-014`) stopped reporting at **`14:32 UTC`** (`stale`), `SNS-MDP-007B` (`DMA-MDP-007`) went dead at **`10:05 UTC`** (`offline`), and only `SNS-DHN-03` is `live`. Crucially, the overlay packet contains **status flags only—zero new flow numbers**, while the last true water measurements are from `00:00 UTC` (`18h` old)—and **those exact two silent zones happen to be the #1 and #2 biggest active leaks in the city**.
+  - **Why Naive AI Fails Catastrophically:**
+    1. *"Silent Sensors = Safe Zone" Fallacy:* If a ranker replaces missing telemetry with `0` or re-sorts strictly by active live feeds, **the two worst leaking DMAs sink to the bottom simply because their cell/SCADA modem disconnected**.
+    2. *The "Timestamp Lie" Bug:* Overwriting the observation clock to `18:00 UTC` (or forward-filling stale values at `80%` confidence) tricks operators into thinking an 18-hour-old measurement happened right now.
+  - **How We Solve It:** `hydraulic.py` keeps both clocks visibly separated (**`metric obs 2025-12-01 00:00 UTC retained`**, **`last live 14:32 UTC` / `10:05 UTC`**, **`overlay 18:00 UTC`**); `fusion.py` enforces hard uncertainty ceilings (`<= 35%` stale, `<= 25%` offline, `review_required = True`), **freezes queue priority (`Rank frozen` via `baseline_rank_order`)**, blocks automatic excavation (`HTTP 409`), and sets `/health` `"status": "degraded"`.
+  - **Demo Clicks:** **`C · Stale pressure`** -> **`Queue`** (`Rank frozen`, `Confidence 35%` / `25%`) -> **`DMA-GUL-014`** (`Pressure feed`) -> **`System status`**.
+
+- **Summary Comparison & Tie-Breaker Combo:** Scenario **B** prevents **Type I panic** (*noisy crowd, calm pipes → verify before digging*); Scenario **C** prevents **Type II blindness** (*dead sensors on active leaks → never drop rank, never fake 18:00 UTC certainty*). To replay **B + C together live**: click **`B · Report flood`** -> **`System status`** -> **`Live CSV / JSON ingest`** -> select **`pressure_feed_status (JSON)`** -> upload `Data_Pack/scenarios/scenario_c_stale_pressure/pressure_feed_status.json`.
+
 ---
 
 ### Feature 6: Human-Owned Workflow, Constraints & Audit (`Case` — Below Alert)

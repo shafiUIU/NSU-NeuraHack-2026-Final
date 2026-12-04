@@ -8,9 +8,11 @@ and `docs/OBSERVABILITY.md`.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -22,21 +24,42 @@ import httpx
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-PORT = 8011
-BASE_URL = f"http://127.0.0.1:{PORT}"
+DEFAULT_PORT = 8011
 
 
-async def _wait_ready(client: httpx.AsyncClient, timeout_s: float = 25.0) -> None:
+def _pick_free_port(preferred: int = DEFAULT_PORT) -> int:
+    for port in (preferred, 0):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.bind(("127.0.0.1", port))
+                return int(s.getsockname()[1])
+        except OSError:
+            continue
+    raise RuntimeError("Could not bind a free localhost port for load test")
+
+
+async def _wait_ready(
+    client: httpx.AsyncClient,
+    base_url: str,
+    proc: subprocess.Popen[str] | None = None,
+    err_log: Path | None = None,
+    timeout_s: float = 30.0,
+) -> None:
     deadline = time.perf_counter() + timeout_s
     while time.perf_counter() < deadline:
+        if proc is not None:
+            rc = proc.poll()
+            if rc is not None:
+                err_txt = err_log.read_text(encoding="utf-8", errors="replace").strip() if (err_log and err_log.exists()) else ""
+                raise RuntimeError(f"uvicorn exited early with code {rc}:\n{err_txt[-1200:]}")
         try:
-            r = await client.get(f"{BASE_URL}/health")
+            r = await client.get(f"{base_url}/health")
             if r.status_code == 200:
                 return
         except Exception:
             pass
         await asyncio.sleep(0.3)
-    raise RuntimeError("Server failed to become healthy within timeout")
+    raise RuntimeError(f"Server failed to become healthy within {timeout_s:.0f}s on {base_url}")
 
 
 async def _run_batch(
@@ -81,69 +104,100 @@ async def _run_batch(
     }
 
 
-async def run_all() -> None:
-    tmp_db = Path(tempfile.gettempdir()) / "waterloss_loadtest.sqlite"
-    if tmp_db.exists():
-        tmp_db.unlink()
-    env = {**os.environ, "WATERLOSS_DB_PATH": str(tmp_db), "WATERLOSS_PREFER_GPU": "0"}
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(PORT), "--log-level", "warning"],
-        cwd=str(ROOT),
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+async def run_all(target_url: str | None = None, write_docs: bool = True) -> None:
+    proc: subprocess.Popen[str] | None = None
+    tmp_db: Path | None = None
+    err_log: Path | None = None
+    if target_url:
+        base_url = target_url.rstrip("/")
+        print(f"[load_test] Targeting running server at {base_url}...", flush=True)
+    else:
+        port = _pick_free_port(DEFAULT_PORT)
+        base_url = f"http://127.0.0.1:{port}"
+        pid = os.getpid()
+        tmp_db = Path(tempfile.gettempdir()) / f"waterloss_loadtest_{pid}.sqlite"
+        err_log = Path(tempfile.gettempdir()) / f"waterloss_loadtest_{pid}.log"
+        for p in (tmp_db, err_log):
+            if p.exists():
+                p.unlink(missing_ok=True)
+
+        env = {**os.environ, "WATERLOSS_DB_PATH": str(tmp_db), "WATERLOSS_PREFER_GPU": "0"}
+        print(f"[load_test] Starting temporary uvicorn server on {base_url} (CPU mode)...", flush=True)
+        with err_log.open("w", encoding="utf-8") as log_f:
+            proc = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+                cwd=str(ROOT),
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=log_f,
+                text=True,
+            )
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            await _wait_ready(client)
+        limits = httpx.Limits(max_connections=32, max_keepalive_connections=20)
+        async with httpx.AsyncClient(timeout=30.0, limits=limits) as client:
+            await _wait_ready(client, base_url, proc, err_log, timeout_s=5.0 if target_url else 30.0)
+            print("[load_test] Server healthy. Running 4 concurrent workloads...", flush=True)
 
             bad_csv = (ROOT / "Data_Pack" / "samples" / "invalid_ingest.csv").read_text(encoding="utf-8")
 
+            print("[load_test] 1/4 GET /api/state (200 reqs, conc 20)...", flush=True)
             b1 = await _run_batch(
                 "GET /api/state (prioritization queue)",
                 200,
                 20,
-                lambda: _get_status(client, f"{BASE_URL}/api/state"),
+                lambda: _get_status(client, f"{base_url}/api/state"),
             )
+            print("[load_test] 2/4 GET /health (100 reqs, conc 20)...", flush=True)
             b2 = await _run_batch(
                 "GET /health (liveness probe)",
                 100,
                 20,
-                lambda: _get_status(client, f"{BASE_URL}/health"),
+                lambda: _get_status(client, f"{base_url}/health"),
             )
+            print("[load_test] 3/4 POST /api/scenarios/B/replay (12 reqs, conc 3)...", flush=True)
             b3 = await _run_batch(
                 "POST /api/scenarios/B/replay (full 4-role + NLP recompute)",
                 12,
                 3,
-                lambda: _post_status(client, f"{BASE_URL}/api/scenarios/B/replay"),
+                lambda: _post_status(client, f"{base_url}/api/scenarios/B/replay"),
             )
+            print("[load_test] 4/4 POST /api/ingest/csv_text (20 reqs, conc 5)...", flush=True)
             b4 = await _run_batch(
                 "POST /api/ingest/csv_text (invalid_ingest schema rejection)",
                 20,
                 5,
                 lambda: _post_json_status(
                     client,
-                    f"{BASE_URL}/api/ingest/csv_text",
+                    f"{base_url}/api/ingest/csv_text",
                     {"entity_name": "dma_metrics", "csv_text": bad_csv, "source_name": "loadtest_invalid.csv"},
                 ),
             )
 
-            health_snap = (await client.get(f"{BASE_URL}/health")).json()
-            metrics_snap = (await client.get(f"{BASE_URL}/metrics")).json()
+            health_snap = (await client.get(f"{base_url}/health")).json()
+            metrics_snap = (await client.get(f"{base_url}/metrics")).json()
             # Trigger Scenario C replay at end to capture degraded observability evidence cleanly
-            await client.post(f"{BASE_URL}/api/scenarios/C/replay")
-            health_c = (await client.get(f"{BASE_URL}/health")).json()
-            await client.post(f"{BASE_URL}/api/scenarios/base/replay")
+            await client.post(f"{base_url}/api/scenarios/C/replay")
+            health_c = (await client.get(f"{base_url}/health")).json()
+            await client.post(f"{base_url}/api/scenarios/base/replay")
 
             results = [b1, b2, b3, b4]
-            print(json.dumps(results, indent=2))
-            _write_docs(results, health_snap, health_c, metrics_snap)
+            print(json.dumps(results, indent=2), flush=True)
+            if write_docs:
+                _write_docs(results, health_snap, health_c, metrics_snap)
+                print("[load_test] Updated docs/LOAD_TEST.md and docs/OBSERVABILITY.md.", flush=True)
     finally:
-        proc.terminate()
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        if proc is not None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        for p in (tmp_db, err_log):
+            if p is not None:
+                try:
+                    p.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 async def _get_status(client: httpx.AsyncClient, url: str) -> int:
@@ -217,4 +271,8 @@ def _write_docs(
 
 
 if __name__ == "__main__":
-    asyncio.run(run_all())
+    parser = argparse.ArgumentParser(description="Run concurrent HTTP load tests against local uvicorn or a live Docker URL.")
+    parser.add_argument("--url", default=None, help="Target an already-running server URL, e.g. http://127.0.0.1:8000")
+    parser.add_argument("--no-write-docs", action="store_true", help="Skip rewriting docs/LOAD_TEST.md and docs/OBSERVABILITY.md")
+    args = parser.parse_args()
+    asyncio.run(run_all(target_url=args.url, write_docs=not args.no_write_docs))
