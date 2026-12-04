@@ -18,7 +18,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans','Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
-.wrap{max-width:940px;margin:0 auto;padding:20px 16px 64px}
+.wrap{max-width:940px;margin:0 auto;padding:20px 16px 104px}
 header{display:flex;flex-direction:column;gap:12px;margin-bottom:4px}
 h1{font-size:26px;margin:0;font-weight:600;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:14px;margin:2px 0 0}
@@ -98,9 +98,18 @@ input[type=text],input:not([type]){min-width:200px}
 .kv-box{background:#f5f4ef;border-radius:8px;padding:10px 12px}
 .kv-box b{display:block;font-size:18px;color:var(--ink)}
 .kv-box span{font-size:12px;color:var(--mute)}
+.row.field-focus{border-left:4px solid var(--acc)}
+.role-gate{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 16px rgba(28,37,40,.06)}
+.role-gate h2{margin:0 0 6px;font-size:20px}
+.role-gate p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.role-dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,14px));transform:translateX(-50%);z-index:1100;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #cfd9dc;border-radius:999px;padding:5px;box-shadow:0 10px 28px rgba(28,37,40,.16);max-width:calc(100vw - 24px);overflow-x:auto}
+.role-dock-lbl{font-size:12px;font-weight:600;color:var(--mute);padding:0 8px 0 10px;white-space:nowrap}
+.role-dock button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.role-dock button:hover{color:var(--ink);background:#f0f4f5}
+.role-dock button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600;box-shadow:0 2px 6px rgba(14,100,121,.28)}
 @media (max-width:740px){.map-grid{grid-template-columns:1fr}}
 @media (max-width:600px){.log li,.log.log-ingest li{grid-template-columns:1fr;gap:3px}.log time{white-space:normal}}
-@media (max-width:520px){dl{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 40px}.row{grid-template-columns:32px 1fr}.right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}.ctl-nav{margin-left:0}}
+@media (max-width:520px){dl{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 40px}.row{grid-template-columns:32px 1fr}.right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}.ctl-nav{margin-left:0}.role-dock-lbl{display:none}.role-dock button{padding:7px 11px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -113,12 +122,7 @@ input[type=text],input:not([type]){min-width:200px}
     <div class="seg" id="scen" role="group" aria-label="Scenario replay"></div>
   </header>
   <div class="ctl" id="ctl">
-    <label for="role-select">Role</label>
-    <select id="role-select">
-      <option value="Coordinator">Coordinator</option>
-      <option value="Crew lead">Crew lead</option>
-      <option value="NRW analyst">NRW analyst</option>
-    </select>
+    <span class="pill neu" id="role-chip">Acting as: Coordinator</span>
     <div class="ctl-nav" id="ctl-nav">
       <button type="button" class="btn ghost" data-go="queue">Queue</button>
       <button type="button" class="btn ghost" data-go="map">Ward map</button>
@@ -130,6 +134,12 @@ input[type=text],input:not([type]){min-width:200px}
   <main id="view"></main>
   <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </div>
+<nav class="role-dock" id="role-dock" aria-label="Operator role switcher">
+  <span class="role-dock-lbl">Role</span>
+  <button type="button" data-pickrole="Coordinator" aria-pressed="true">Coordinator</button>
+  <button type="button" data-pickrole="Crew lead" aria-pressed="false">Crew lead</button>
+  <button type="button" data-pickrole="NRW analyst" aria-pressed="false">NRW analyst</button>
+</nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -157,6 +167,7 @@ const state = {
   filter: "all",
   lang: "en",
   role: "Coordinator",
+  roleChosen: false,
   mapMode: "leaflet",
   busy: false,
   error: null,
@@ -322,14 +333,38 @@ function initStaticControls() {
 
 function syncControls() {
   const curScen = state.data ? state.data.scenario : "base";
-  const roleSel = document.getElementById("role-select");
-  if (roleSel && roleSel.value !== state.role) roleSel.value = state.role;
+  const roleChip = document.getElementById("role-chip");
+  if (roleChip) roleChip.textContent = "Acting as: " + state.role;
+  document.querySelectorAll("#role-dock button[data-pickrole]").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.pickrole === state.role));
+  });
   document.querySelectorAll("#ctl-nav button[data-go]").forEach(b => {
-    b.setAttribute("aria-pressed", String(b.dataset.go === state.view.n));
+    b.setAttribute("aria-pressed", String(state.roleChosen && b.dataset.go === state.view.n));
   });
   document.querySelectorAll("#scen button[data-scen]").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.scen === curScen));
   });
+}
+
+function roleGateHtml() {
+  return `<div class="role-gate" id="role-gate">
+    <h2>Select your operator role to begin</h2>
+    <p>Features, queue highlights, and action controls adapt strictly to each control-room role. You can switch anytime from the bottom dock.</p>
+    <div class="tiles">
+      <button type="button" class="tile" data-pickrole="Coordinator">
+        <b>Control-room coordinator</b>
+        <span>Monitor ranked DMA priorities &amp; night crew capacity; Assign, Acknowledge, Escalate, and Close cases.</span>
+      </button>
+      <button type="button" class="tile" data-pickrole="Crew lead">
+        <b>Field crew lead</b>
+        <span>Inspect Next step locations &amp; verification instructions across DMAs; Acknowledge arrival and Close repairs.</span>
+      </button>
+      <button type="button" class="tile" data-pickrole="NRW analyst">
+        <b>NRW analyst</b>
+        <span>Audit billing artifacts, stale feeds &amp; signal caveats; review conflicts and Document false positives.</span>
+      </button>
+    </div>
+  </div>`;
 }
 
 function crumbs(c) {
@@ -361,12 +396,16 @@ function queueRowsHtml(cs, visible, crews) {
   return visible.map(c => {
     const rank = cs.findIndex(x => x.id === c.id) + 1;
     const top = Object.keys(w).sort((a, b) => c.f[b] - c.f[a]).slice(0, 2).map(k => FL[k] + " " + c.f[k]).join(" · ");
-    const fits = c.status !== "Closed" && c.status !== "False positive" && c.status !== "Monitoring" && !c.review && freeNight > 0 && rank <= freeNight + 1;
-    const roleHint = state.role === "Crew lead"
+    const isCoord = state.role === "Coordinator";
+    const isCrew = state.role === "Crew lead";
+    const isAnalyst = state.role === "NRW analyst";
+    const isFieldOwned = isCrew && c.owner !== "Unassigned" && c.status !== "Closed" && c.status !== "False positive";
+    const fits = isCoord && c.status !== "Closed" && c.status !== "False positive" && c.status !== "Monitoring" && !c.review && freeNight > 0 && rank <= freeNight + 1;
+    const roleHint = isCrew
       ? `<p><b>Next step:</b> ${esc(c.next)}</p>`
-      : (state.role === "NRW analyst" ? `<p><b>Caveat / check:</b> ${esc(c.caveat)}</p>` : "");
+      : (isAnalyst ? `<p><b>Caveat / check:</b> ${esc(c.caveat)}</p>` : "");
 
-    return `<button type="button" class="row" data-go="case" data-id="${esc(c.id)}">
+    return `<button type="button" class="row${isFieldOwned ? " field-focus" : ""}" data-go="case" data-id="${esc(c.id)}">
       <div class="rk">${rank}</div>
       <div>
         <h3>${esc(c.id)} · ${esc(c.area)}</h3>
@@ -378,6 +417,7 @@ function queueRowsHtml(cs, visible, crews) {
       <div class="right">
         ${cpill(c)}
         ${c.review ? '<span class="pill bad">Review required</span>' : spill(c.status)}
+        ${isFieldOwned ? '<span class="pill neu">Assigned to field</span>' : ""}
         ${fits ? '<span class="pill ok">Fits tonight\'s crew</span>' : ""}
         ${c.frozen ? '<span class="pill warn">Rank frozen</span>' : ""}
       </div>
@@ -401,15 +441,23 @@ function queueView(d) {
   if (d.model_down) b += `<div class="banner warn"><b>Fallback ranker active.</b> ML service simulated down; deterministic night-flow + critical-site ranker running.</div>`;
   if (d.role_down) b += `<div class="banner warn"><b>Citizen-report NLP role down.</b> Fused from remaining Temporal, Hydraulic &amp; Impact roles with surfaced gap.</div>`;
 
-  const nightSummary = crews.filter(x => x.shift === "night")
-    .map(x => `${esc(x.id)} (${esc(x.name)}): ${x.status === "available" ? `${x.max - x.jobs}/${x.max} slots free${x.on ? " · on " + esc(x.on) : ""}` : "busy" + (x.on ? " on " + esc(x.on) : "")}`)
-    .join(" · ");
-  const freeSlots = crews.filter(c => c.shift === "night" && c.status === "available")
-    .reduce((s, c) => s + Math.max(0, c.max - c.jobs), 0);
+  if (state.role === "Coordinator") {
+    const nightSummary = crews.filter(x => x.shift === "night")
+      .map(x => `${esc(x.id)} (${esc(x.name)}): ${x.status === "available" ? `${x.max - x.jobs}/${x.max} slots free${x.on ? " · on " + esc(x.on) : ""}` : "busy" + (x.on ? " on " + esc(x.on) : "")}`)
+      .join(" · ");
+    const freeSlots = crews.filter(c => c.shift === "night" && c.status === "available")
+      .reduce((s, c) => s + Math.max(0, c.max - c.jobs), 0);
+    b += `<div class="panel" id="crew-capacity-panel"><b>Crews tonight (crews.csv)</b><br><span style="color:var(--mute);font-size:14px">${nightSummary}. Day crews off shift. Available night capacity: <b>${freeSlots}</b> job slot${freeSlots === 1 ? "" : "s"}.</span></div>`;
+  }
 
-  b += `<div class="panel"><b>Crews tonight (crews.csv)</b><br><span style="color:var(--mute);font-size:14px">${nightSummary}. Day crews off shift. Available night capacity: <b>${freeSlots}</b> job slot${freeSlots === 1 ? "" : "s"}.</span></div>`;
-
-  const visible = state.filter === "priority" ? cs.filter(c => c.score >= 35 || c.status !== "Monitoring") : cs;
+  let visible = state.filter === "priority" ? cs.filter(c => c.score >= 35 || c.status !== "Monitoring") : [...cs];
+  if (state.role === "Crew lead") {
+    visible.sort((a, b) => {
+      const aMine = a.owner !== "Unassigned" && a.status !== "Closed" && a.status !== "False positive" ? 0 : 1;
+      const bMine = b.owner !== "Unassigned" && b.status !== "Closed" && b.status !== "False positive" ? 0 : 1;
+      return aMine - bMine || cs.indexOf(a) - cs.indexOf(b);
+    });
+  }
   b += `<div class="qbar">
     <h2 id="q-title" style="margin:0;font-size:16px">Ranked queue (${visible.length} of ${cs.length} DMAs)</h2>
     <div>
@@ -605,7 +653,7 @@ function crewConstraintInfo(cr, c) {
 
 function ownershipSectionHtml(c, d) {
   const R = state.role, closed = c.status === "Closed" || c.status === "False positive";
-  const newc = c.owner === "Unassigned", co = R === "Coordinator", fld = R !== "NRW analyst";
+  const newc = c.owner === "Unassigned", co = R === "Coordinator", crew = R === "Crew lead", anl = R === "NRW analyst";
   const ro = Boolean(d.read_only);
   const dis = x => (ro || closed || x) ? "disabled" : "";
   const crewStates = d.crews.map(cr => ({ cr, info: crewConstraintInfo(cr, c) }));
@@ -626,38 +674,72 @@ function ownershipSectionHtml(c, d) {
         ? `Night capacity: ${freeNightSlots} free slot(s). Heavy excavation (CREW-N2) blocked while Review Required holds; day crews off shift.`
         : `Night capacity: ${freeNightSlots} free slot(s). Only on-shift crews with available slots and compatible crew type can be assigned.`;
 
-  return `<div class="panel" id="ownership-panel">
-    <h2>Ownership, crew constraints &amp; workflow · ${esc(c.id)}</h2>
-    ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
-    <dl>
-      <dt>Owner</dt><dd>${esc(c.owner)}</dd>
-      <dt>Status</dt><dd>${spill(c.status)}</dd>
-      <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
-      <dt>Next step</dt><dd>${esc(c.next)}</dd>
-    </dl>
-    ${c.review ? '<div class="banner warn" style="margin:12px 0 0">Review required: manual decision only, nothing is dispatched automatically.</div>' : ""}
-    <div class="btns">
-      ${co ? `<label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select><button type="button" class="btn" ${dis(eligibleCount === 0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>` : ""}
-      ${fld ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>` : ""}
-      ${co ? `<button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>` : ""}
-    </div>
-    <p class="note">${esc(constraintNote)}</p>
-  </div>
-  ${fld ? `<div class="panel">
-    <h2>Close case</h2>
-    <div class="btns" style="margin-top:0">
-      <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
-      <input id="rn" placeholder="Resolution note" maxlength="120">
-      <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
-    </div>
-  </div>` : ""}
-  ${R === "NRW analyst" ? `<div class="panel">
-    <h2>Document a false positive</h2>
-    <div class="btns" style="margin-top:0">
-      <select id="fpr" aria-label="False positive reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
-      <button type="button" class="btn" ${dis(0)} data-act="fp" data-id="${esc(c.id)}">Mark false positive</button>
-    </div>
-  </div>` : ""}
+  const rolePanel = co
+    ? `<div class="panel" id="ownership-panel">
+        <h2>Coordinator dispatch &amp; crew constraints · ${esc(c.id)}</h2>
+        ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
+        <dl>
+          <dt>Owner</dt><dd>${esc(c.owner)}</dd>
+          <dt>Status</dt><dd>${spill(c.status)}</dd>
+          <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
+          <dt>Next step</dt><dd>${esc(c.next)}</dd>
+        </dl>
+        ${c.review ? '<div class="banner warn" style="margin:12px 0 0">Review required: manual decision only, nothing is dispatched automatically.</div>' : ""}
+        <div class="btns">
+          <label for="crew" class="sr-only">Crew</label><select id="crew">${opts}</select>
+          <button type="button" class="btn" ${dis(eligibleCount === 0)} data-act="assign" data-id="${esc(c.id)}">Assign</button>
+          <button type="button" class="btn ghost" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>
+          <button type="button" class="btn ghost" ${dis(newc)} data-act="escalate" data-id="${esc(c.id)}">Escalate</button>
+        </div>
+        <p class="note">${esc(constraintNote)}</p>
+      </div>
+      <div class="panel">
+        <h2>Close case</h2>
+        <div class="btns" style="margin-top:0">
+          <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
+          <input id="rn" placeholder="Resolution note" maxlength="120">
+          <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
+        </div>
+      </div>`
+    : crew
+      ? `<div class="panel" id="ownership-panel">
+          <h2>Field verification &amp; status update · ${esc(c.id)}</h2>
+          ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
+          <dl>
+            <dt>Assigned crew</dt><dd>${esc(c.owner)}</dd>
+            <dt>Status</dt><dd>${spill(c.status)}</dd>
+            <dt>Where &amp; next step</dt><dd><b>${esc(c.next)}</b></dd>
+            <dt>Work order</dt><dd>${esc(c.wo || "None")}</dd>
+          </dl>
+          ${newc && !closed ? '<p class="note">Waiting for Control-room Coordinator crew assignment before Acknowledge / Close.</p>' : ""}
+          <div class="btns">
+            <button type="button" class="btn" ${dis(newc)} data-act="ack" data-id="${esc(c.id)}">Acknowledge</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Close case</h2>
+          <div class="btns" style="margin-top:0">
+            <select id="rc" aria-label="Resolution code"><option value="leak_repaired">leak_repaired</option><option value="no_leak_found">no_leak_found</option><option value="data_artifact">data_artifact</option></select>
+            <input id="rn" placeholder="Resolution note" maxlength="120">
+            <button type="button" class="btn" ${dis(newc)} data-act="close" data-id="${esc(c.id)}">Close case</button>
+          </div>
+        </div>`
+      : `<div class="panel" id="ownership-panel">
+          <h2>NRW analyst signal validation &amp; false-positive audit · ${esc(c.id)}</h2>
+          ${ro ? '<div class="banner bad" style="margin-bottom:12px">Database degraded (read-only cache): workflow mutations temporarily disabled.</div>' : ""}
+          <dl>
+            <dt>Current status</dt><dd>${spill(c.status)} · Owner: ${esc(c.owner)}</dd>
+            <dt>Caveat / check</dt><dd><b>${esc(c.caveat)}</b></dd>
+            <dt>Pressure feed</dt><dd>${esc(c.fi)}</dd>
+          </dl>
+          <p class="note">NRW Analyst view: dispatch controls are hidden; validate signals or document a false positive below.</p>
+          <div class="btns">
+            <select id="fpr" aria-label="False positive reason"><option>Billing artifact</option><option>Demand surge</option><option>Sensor fault</option><option>Duplicate or viral reports</option></select>
+            <button type="button" class="btn" ${dis(0)} data-act="fp" data-id="${esc(c.id)}">Mark false positive</button>
+          </div>
+        </div>`;
+
+  return `${rolePanel}
   <div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
       <h2 style="margin:0">Audit history</h2>
@@ -711,7 +793,10 @@ function signalsView(c, d) {
     .map(s => `<div class="sig"><div><b>${esc(s[0])}</b><span class="pill ${esc(s[2])}">${esc(s[3])}</span></div><p>${esc(s[1])}</p></div>`)
     .join("");
   const dmaOpts = d.cases.map((x, i) => `<option value="${esc(x.id)}" ${x.id === c.id ? "selected" : ""}>#${i+1} ${esc(x.id)} · ${esc(x.area)} (score ${x.score})</option>`).join("");
-  return `<div class="panel">
+  const analystNote = state.role === "NRW analyst"
+    ? `<div class="banner info"><b>NRW Analyst Signal Check:</b> ${esc(c.caveat)} · Conflicting/degraded roles highlighted below before documenting any false positive.</div>`
+    : (state.role === "Crew lead" ? `<div class="banner info"><b>Field Verification Brief:</b> ${esc(c.next)}</div>` : "");
+  return `${analystNote}<div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div>
         <h2 style="margin:0">Why this rank · Signals &amp; fusion</h2>
@@ -720,7 +805,7 @@ function signalsView(c, d) {
       <div class="btns" style="margin-top:0">
         <label for="sig-dma-select" class="sr-only">Inspect DMA</label>
         <select id="sig-dma-select">${dmaOpts}</select>
-        <button type="button" class="btn ghost" data-go="case" data-id="${esc(c.id)}">Open case &amp; dispatch →</button>
+        <button type="button" class="btn ghost" data-go="case" data-id="${esc(c.id)}">${state.role === "NRW analyst" ? "Open case & audit →" : "Open case & workflow →"}</button>
       </div>
     </div>
   </div>
@@ -809,6 +894,11 @@ function render() {
   const c = d.cases.find(x => x.id === state.view.id) || d.cases[0];
   crumbs(c);
   const errBanner = state.error ? `<div class="banner bad">${esc(state.error)}</div>` : "";
+  if (!state.roleChosen && state.view.n === "queue") {
+    document.getElementById("crumbs").innerHTML = "Step 1 · Select operator role";
+    el.innerHTML = errBanner + roleGateHtml();
+    return;
+  }
   if (state.view.n === "queue") el.innerHTML = errBanner + queueView(d);
   else if (state.view.n === "map") { el.innerHTML = errBanner + mapView(d); if (state.mapMode === "leaflet") mountLeafletMap(d); }
   else if (state.view.n === "signals") el.innerHTML = errBanner + signalsView(c, d);
@@ -818,10 +908,17 @@ function render() {
 
 document.addEventListener("click", e => {
   if (e.target && e.target.id === "upload-csv-btn") { uploadCsvFile(); return; }
-  const btn = e.target.closest("[data-scen],[data-go],[data-lang],[data-act],[data-res],[data-mapmode]");
+  const btn = e.target.closest("[data-scen],[data-go],[data-lang],[data-act],[data-res],[data-mapmode],[data-pickrole]");
   if (!btn) return;
-  if (btn.dataset.scen) { selectScenario(btn.dataset.scen); return; }
-  if (btn.dataset.go) { go(btn.dataset.go, btn.dataset.id || null); return; }
+  if (btn.dataset.pickrole) {
+    state.role = btn.dataset.pickrole;
+    state.roleChosen = true;
+    render();
+    announce("Role selected: " + state.role);
+    return;
+  }
+  if (btn.dataset.scen) { state.roleChosen = true; selectScenario(btn.dataset.scen); return; }
+  if (btn.dataset.go) { state.roleChosen = true; go(btn.dataset.go, btn.dataset.id || null); return; }
   if (btn.dataset.lang) { state.lang = btn.dataset.lang; render(); return; }
   if (btn.dataset.act) { triggerAction(btn.dataset.id, btn.dataset.act); return; }
   if (btn.dataset.res) { toggleResilience(btn.dataset.res); return; }
@@ -829,19 +926,20 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("change", e => {
-  if (e.target.id === "role-select") { state.role = e.target.value; render(); announce("Role changed to " + state.role); }
   if (e.target.id === "q-filter") { state.filter = e.target.value; render(); }
   if (e.target.id === "sig-dma-select") { go("signals", e.target.value); }
 });
 
 function syncHash() {
   const h = location.hash.slice(1);
-  if (h === "map" || h === "system" || h === "queue") { state.view = { n: h, id: null }; return; }
-  if (h === "signals") { state.view = { n: "signals", id: state.selectedId }; return; }
+  if (h === "map" || h === "system") { state.roleChosen = true; state.view = { n: h, id: null }; return; }
+  if (h === "queue") { state.view = { n: "queue", id: null }; return; }
+  if (h === "signals") { state.roleChosen = true; state.view = { n: "signals", id: state.selectedId }; return; }
   const m = h.match(/^(case|signals|workflow)-(.+)$/);
   if (m) {
     const did = "DMA-" + m[2];
     state.selectedId = did;
+    state.roleChosen = true;
     state.view = { n: m[1] === "workflow" ? "case" : m[1], id: did };
     return;
   }
