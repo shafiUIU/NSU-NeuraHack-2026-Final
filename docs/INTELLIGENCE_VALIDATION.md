@@ -24,7 +24,7 @@ Generated automatically by [`backend/engine/train.py`](../backend/engine/train.p
 - **Positive leak injection (`DMA-BRD-005`, `night_flow=14.2`):** Rank #3, score `66`, ML risk `99.96%` (`Sustained night-flow uplift suspected`)
 - **Negative control (`DMA-UTT-011`, `night_flow=11.1`):** Rank #7, score `9`, ML risk `0.04%` (`Nominal baseline`)
 
-## 4. Scenario Replay Behavior (A–E)
+## 4. Scenario Replay Behavior (A-E)
 | Scenario | Top DMA | Pattern | Confidence | Review Required | Degraded Mode |
 |---|---|---|---|---|---|
 | **base** | `DMA-GUL-014` | Night-flow uplift + report cluster | `0.78` | `False` | `False` |

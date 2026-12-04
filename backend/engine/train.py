@@ -163,7 +163,7 @@ def main() -> None:
             f"- **Positive leak injection (`DMA-BRD-005`, `night_flow=14.2`):** Rank #{holdout_ranks['DMA-BRD-005'][0]}, score `{holdout_ranks['DMA-BRD-005'][1]}`, ML risk `{holdout_ranks['DMA-BRD-005'][2]:.2%}` (`{holdout_ranks['DMA-BRD-005'][3]}`)",
             f"- **Negative control (`DMA-UTT-011`, `night_flow=11.1`):** Rank #{holdout_ranks['DMA-UTT-011'][0]}, score `{holdout_ranks['DMA-UTT-011'][1]}`, ML risk `{holdout_ranks['DMA-UTT-011'][2]:.2%}` (`{holdout_ranks['DMA-UTT-011'][3]}`)",
             "",
-            "## 4. Scenario Replay Behavior (A–E)",
+            "## 4. Scenario Replay Behavior (A-E)",
             "| Scenario | Top DMA | Pattern | Confidence | Review Required | Degraded Mode |",
             "|---|---|---|---|---|---|",
         ]
