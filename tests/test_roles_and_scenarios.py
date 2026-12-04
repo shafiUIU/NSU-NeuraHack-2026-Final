@@ -98,3 +98,16 @@ def test_holdout_injection_elevation() -> None:
     brd = next(c for c in out["cases"] if c["id"] == "DMA-BRD-005")
     utt = next(c for c in out["cases"] if c["id"] == "DMA-UTT-011")
     assert brd["score"] > utt["score"]
+
+
+def test_weather_and_rainfall_context_exposed() -> None:
+    eng = _make_engine()
+    sb = eng.replay_scenario("B")
+    dhn = next(c for c in sb["cases"] if c["id"] == "DMA-DHN-003")
+    w = dhn["weather"]
+    assert w["date"] == "2025-12-01"
+    assert w["precip_mm"] == 0.0
+    assert w["rain_7d_mm"] == 0.0
+    assert w["is_rain_day"] is False
+    assert "0.0 mm" in w["context"]
+    assert "Open-Meteo" in w["source"]

@@ -37,7 +37,7 @@
 | Step | Action in UI | Speaking Cue |
 |---|---|---|
 | 1 | Click **`B · Report flood`** in the top scenario bar. | **Person 1:** *"Now we replay Scenario B: a social-media and hotline burst hits Dhanmondi."* |
-| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** → **`Why this rank` (`Signals and fusion`)**. | **Person 2:** *"Our Citizen NLP role deduplicates 10 multi-lingual Bangla, English, and Banglish reposts into semantic clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat."* |
+| 2 | Click **`Ward map`** briefly to show purple citizen report markers jump from `5` to `15`, then open **`DMA-DHN-003`** (Point out **`Dhaka weather & rainfall context`** `0.0 mm dry spell`), then click **`Why this rank` (`Signals and fusion`)**. | **Person 2:** *"Our Citizen NLP role deduplicates 10 multi-lingual Bangla, English, and Banglish reposts into semantic clusters using our landmark gazetteer—while Temporal and Hydraulic SCADA feeds remain flat, and Open-Meteo confirms `0.0 mm` 7-day rainfall so surface complaints aren't monsoon flooding."* |
 | 3 | Point to **`Confidence 38%`**, **`Review required`** badge, and click **`বাংলা`** in **`Operator alert (evidence-bound)`**. | **Person 2:** *"Instead of dispatching excavation crews blindly on viral noise, the Fusion policy flags the cross-role conflict, caps confidence at 38%, mandates `Review required`, and outputs a verify-first acoustic check in both English and evidence-bound বাংলা."* |
 
 ---

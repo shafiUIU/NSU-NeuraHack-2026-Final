@@ -560,6 +560,29 @@ function mapView(d) {
   </div>`;
 }
 
+function weatherCardHtml(c) {
+  const w = c && c.weather;
+  if (!w) return "";
+  const rainBadge = (w.is_rain_day || (w.rain_7d_mm || 0) > 0.2)
+    ? '<span class="pill warn">Rain context</span>'
+    : '<span class="pill ok">0.0 mm dry spell</span>';
+  const anom = Number(w.heat_anomaly_c || 0);
+  const anomTxt = (anom >= 0 ? "+" : "") + anom.toFixed(2) + " °C";
+  return `<div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <h2 style="margin:0">Dhaka weather &amp; rainfall context (${esc(w.date || "")})</h2>
+      ${rainBadge}
+    </div>
+    <div class="kv-grid">
+      <div class="kv-box"><b>${esc(Number(w.precip_mm || 0).toFixed(1))} mm</b><span>Observation-day rainfall</span></div>
+      <div class="kv-box"><b>${esc(Number(w.rain_7d_mm || 0).toFixed(1))} mm</b><span>7-day cumulative rain</span></div>
+      <div class="kv-box"><b>${esc(Number(w.temp_max_c || 0).toFixed(1))} °C</b><span>Daily max temperature</span></div>
+      <div class="kv-box"><b>${esc(anomTxt)}</b><span>14d heat anomaly</span></div>
+    </div>
+    <p class="note">${esc(w.context || "")} · Source: ${esc(w.source || "Open-Meteo")}</p>
+  </div>`;
+}
+
 function caseView(c, d) {
   const rank = d.cases.findIndex(x => x.id === c.id) + 1;
   const alert = state.lang === "en"
@@ -588,6 +611,7 @@ function caseView(c, d) {
     </div>
     <p style="margin:0" lang="${state.lang}">${esc(alert)}</p>
   </div>
+  ${weatherCardHtml(c)}
   <div class="tiles">
     <button type="button" class="tile" data-go="signals" data-id="${esc(c.id)}">
       <b>Why this rank</b>
@@ -610,6 +634,7 @@ function signalsView(c, d) {
     .join("");
   return `<div class="panel"><h2>Ranking factors · ${esc(c.id)} · fused score ${c.score} (ML leak risk ${pct(c.p_leak_ml)})</h2>${bars}</div>
   <div class="panel"><h2>4 Intelligence roles</h2>${sg}</div>
+  ${weatherCardHtml(c)}
   <div class="panel">
     <h2>Fusion policy decision (${esc(d.policy_version)})</h2>
     <p style="margin:0 0 8px">${c.review ? "Confidence capped at " + pct(c.conf) + " and routed to human review because signals conflict or sensor data is stale/missing." : "Signals aligned (confidence " + pct(c.conf) + "). Dispatch remains a human decision."}</p>

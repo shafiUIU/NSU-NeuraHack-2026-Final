@@ -42,6 +42,12 @@ class TemporalSignal:
     is_billing_artifact: bool
     is_heat_demand_co_jump: bool
     is_hot_day: bool
+    temperature_2m_max: float
+    heat_anomaly_c: float
+    precipitation_mm: float
+    rain_7d_mm: float
+    is_rain_day: bool
+    weather_context_note: str
     temporal_score: int
     night_factor: int
     quality_flags: str
@@ -65,13 +71,31 @@ def compute_causal_series_features(
     df = df.sort_values(["dma_id", "_ts_dt"]).reset_index(drop=True)
 
     if weather_df is not None and not weather_df.empty:
-        w_cols = ["date", "temperature_2m_max", "heat_anomaly_c", "precipitation_sum", "is_hot_day", "is_rain_day"]
-        avail = [c for c in w_cols if c in weather_df.columns]
-        df = df.merge(weather_df[avail].drop_duplicates(subset=["date"]), on="date", how="left")
+        w = weather_df.drop_duplicates(subset=["date"]).copy()
+        w["_w_dt"] = pd.to_datetime(w["date"], utc=True)
+        w = w.sort_values("_w_dt").reset_index(drop=True)
+        if "precipitation_sum" in w.columns:
+            p_ser = pd.Series(w["precipitation_sum"].fillna(0.0).to_numpy(dtype=float), index=w["_w_dt"])
+            w["rain_7d_mm"] = p_ser.rolling("7D", min_periods=1).sum().round(1).to_numpy()
+        else:
+            w["precipitation_sum"] = 0.0
+            w["rain_7d_mm"] = 0.0
+        w_cols = [
+            "date",
+            "temperature_2m_max",
+            "heat_anomaly_c",
+            "precipitation_sum",
+            "rain_7d_mm",
+            "is_hot_day",
+            "is_rain_day",
+        ]
+        avail = [c for c in w_cols if c in w.columns]
+        df = df.merge(w[avail], on="date", how="left")
     else:
         df["temperature_2m_max"] = 29.5
         df["heat_anomaly_c"] = 0.0
         df["precipitation_sum"] = 0.0
+        df["rain_7d_mm"] = 0.0
         df["is_hot_day"] = False
         df["is_rain_day"] = False
 
@@ -150,7 +174,20 @@ def evaluate_temporal_role(
         met_1d = float(row["metered_1d_pct"])
         inf_1d = float(row["inflow_1d_pct"])
         nf_1d = float(row["night_1d_pct"])
-        is_hot = bool(row.get("is_hot_day", False))
+        is_hot_raw = row.get("is_hot_day", False)
+        is_hot = False if pd.isna(is_hot_raw) else bool(is_hot_raw)
+        is_rain_raw = row.get("is_rain_day", False)
+        is_rain = False if pd.isna(is_rain_raw) else bool(is_rain_raw)
+        temp_max = float(row.get("temperature_2m_max")) if pd.notna(row.get("temperature_2m_max")) else 29.0
+        heat_anom = float(row.get("heat_anomaly_c")) if pd.notna(row.get("heat_anomaly_c")) else 0.0
+        precip_mm = float(row.get("precipitation_sum")) if pd.notna(row.get("precipitation_sum")) else 0.0
+        rain_7d = float(row.get("rain_7d_mm")) if pd.notna(row.get("rain_7d_mm")) else precip_mm
+        if rain_7d <= 0.2 and not is_rain:
+            w_note = f"Dry spell ({precip_mm:.1f} mm today, {rain_7d:.1f} mm past 7d): surface complaints unlikely rain waterlogging"
+        elif is_rain or precip_mm >= 1.0:
+            w_note = f"Rain active ({precip_mm:.1f} mm today, {rain_7d:.1f} mm past 7d): check stormwater drainage vs pressurized pipe leak"
+        else:
+            w_note = f"Trace rainfall ({precip_mm:.1f} mm today, {rain_7d:.1f} mm past 7d); max {temp_max:.1f} °C"
         iso_p = float(iso_probs[idx])
 
         is_billing = ("billing_batch" in flags) or (app_loss < -5.0 and nf_z < 1.2)
@@ -208,8 +245,10 @@ def evaluate_temporal_role(
         feat_dict["is_billing_artifact"] = float(is_billing)
         feat_dict["is_heat_demand_co_jump"] = float(is_co_jump)
         feat_dict["is_hot_day"] = float(is_hot)
-        feat_dict["temperature_2m_max"] = float(row.get("temperature_2m_max", 29.0) or 29.0)
-        feat_dict["heat_anomaly_c"] = float(row.get("heat_anomaly_c", 0.0) or 0.0)
+        feat_dict["temperature_2m_max"] = temp_max
+        feat_dict["heat_anomaly_c"] = heat_anom
+        feat_dict["precipitation_sum"] = precip_mm
+        feat_dict["rain_7d_mm"] = rain_7d
 
         results[did] = TemporalSignal(
             dma_id=did,
@@ -227,6 +266,12 @@ def evaluate_temporal_role(
             is_billing_artifact=is_billing,
             is_heat_demand_co_jump=is_co_jump,
             is_hot_day=is_hot,
+            temperature_2m_max=round(temp_max, 1),
+            heat_anomaly_c=round(heat_anom, 2),
+            precipitation_mm=round(precip_mm, 1),
+            rain_7d_mm=round(rain_7d, 1),
+            is_rain_day=is_rain,
+            weather_context_note=w_note,
             temporal_score=temporal_score,
             night_factor=night_factor,
             quality_flags=flags,
