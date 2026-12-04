@@ -200,9 +200,9 @@ def evaluate_temporal_role(
             status_pill, status_tag = "warn", "artifact"
             detail = f"Metered jump (+{met_1d:.0f}%), apparent loss {app_loss:.1f} kL, night flow flat ({nf:.1f} kL/h)"
             ev = [
-                f"Metered consumption {metered:.1f} kL vs inflow {inflow:.1f} kL (apparent loss {app_loss:.1f} kL)",
+                f"Water balance (billing check): Metered consumption {metered:.1f} kL vs inflow {inflow:.1f} kL (apparent loss {app_loss:.1f} kL)",
                 f"Data quality flag: {flags} (billing-batch signature, not a physical leak)",
-                f"Night flow steady at {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
+                f"Night-time flow baseline: {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
             ]
         else:
             uplift_term = max(0.0, nf_pct) * 1.45
@@ -217,27 +217,27 @@ def evaluate_temporal_role(
                 status_pill, status_tag = "ok", "agrees"
                 detail = f"Night flow {nf:.1f} kL/h ({nf_pct:+.1f}% vs {nf_base:.1f} kL/h 14d baseline; CUSUM {cusum:.1f})"
                 ev = [
-                    f"Night flow {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline {nf_base:.1f} kL/h; CUSUM {cusum:.1f})",
-                    f"Apparent loss {app_loss:.1f} kL/day (inflow {inflow:.1f} vs metered {metered:.1f} kL)",
+                    f"Night-time flow vs baseline: {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline {nf_base:.1f} kL/h; CUSUM {cusum:.1f})",
+                    f"Lost liters per day (apparent loss): {round(app_loss * 1000):,} L/day ({app_loss:.1f} kL/day; inflow {inflow:.1f} vs metered {metered:.1f} kL)",
                 ]
             elif nf_z >= 0.9 or nf_pct >= 5.0:
                 status_pill, status_tag = "warn", "partial"
                 detail = f"Mild uplift ({nf_pct:+.1f}% vs baseline), below strong leak threshold"
                 ev = [
-                    f"Night flow {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
-                    f"Apparent loss {app_loss:.1f} kL/day (inflow {inflow:.1f} vs metered {metered:.1f} kL)",
+                    f"Night-time flow vs baseline: {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
+                    f"Lost liters per day (apparent loss): {round(app_loss * 1000):,} L/day ({app_loss:.1f} kL/day; inflow {inflow:.1f} vs metered {metered:.1f} kL)",
                 ]
             else:
                 status_pill, status_tag = "ok", "nominal"
                 detail = f"Within baseline ({nf:.1f} kL/h, {nf_pct:+.1f}% vs 14d baseline)"
                 ev = [
-                    f"Night flow steady at {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
-                    f"Apparent loss {app_loss:.1f} kL/day (inflow {inflow:.1f} vs metered {metered:.1f} kL)",
+                    f"Night-time flow baseline: {nf:.1f} kL/h ({nf_pct:+.1f}% vs 14d baseline)",
+                    f"Lost liters per day (apparent loss): {round(app_loss * 1000):,} L/day ({app_loss:.1f} kL/day; inflow {inflow:.1f} vs metered {metered:.1f} kL)",
                 ]
 
         if is_co_jump:
             ev.append(
-                f"Concurrent 1-day daytime co-jump: metered {met_1d:+.1f}% & inflow {inf_1d:+.1f}% while night step {nf_1d:+.1f}%"
+                f"Daytime demand surge: Concurrent 1-day jump — metered {met_1d:+.1f}% & inflow {inf_1d:+.1f}% while night step {nf_1d:+.1f}%"
             )
 
         feat_dict = {k: float(row[k]) for k in TEMPORAL_FEATURES if k in row}

@@ -125,14 +125,14 @@ def evaluate_citizen_nlp_role(
             detail = f"1 report ({sample_ids[0]}) mapped ({', '.join(landmarks) or 'landmark'})"
 
         ev = [
-            f"{raw_cnt} report(s) mapped ({', '.join(sample_ids)}), {distinct_clu} distinct after cross-lingual dedup"
+            f"Citizen complaints: {raw_cnt} report(s) mapped ({', '.join(sample_ids)}), {distinct_clu} distinct after cross-lingual dedup"
         ]
         if banglish_cnt > 0:
-            ev.append(f"Detected {banglish_cnt} Banglish report(s) mislabelled as 'en'")
+            ev.append(f"Language mismatch: {banglish_cnt} Banglish report(s) mislabelled as 'en'")
         if drain_cnt > 0:
-            ev.append(f"{drain_cnt} report(s) clarified not waterlogging / low tap supply")
+            ev.append(f"Drainage vs supply clarification: {drain_cnt} report(s) clarified not waterlogging / low tap supply")
         if ambiguous_total > 0 and ambig_dma > 0:
-            ev.append(f"{ambig_dma} ambiguous area mention(s) flagged for review")
+            ev.append(f"Ambiguous landmark: {ambig_dma} ambiguous area mention(s) flagged for review")
 
         results[did] = CitizenNLPSignal(
             dma_id=did,

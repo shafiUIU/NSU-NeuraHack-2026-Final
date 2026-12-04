@@ -188,15 +188,15 @@ def evaluate_hydraulic_role(
 
         ev: list[str] = []
         if pe_cnt > 0:
-            ev.append(f"Pressure alert {latest_pe_id}: {min_kpa:.0f} kPa (severity level {pe_max_sev}/3)")
+            ev.append(f"Pressure alert: {latest_pe_id} at {min_kpa:.0f} kPa (severity level {pe_max_sev}/3)")
         if not open_wos.empty:
             r0 = open_wos.sort_values("_open").iloc[0]
             role_str = clean_nullable_str(r0.get("assignee_role")) or "unassigned"
             sla_txt = f", {r0['sla_hours_remaining']:.0f}h SLA remaining" if pd.notna(r0.get("sla_hours_remaining")) else ""
-            ev.append(f"{r0['wo_id']} ({r0['type']}, {r0['status']}, open {max_age_days:.0f}d{sla_txt}, assignee: {role_str})")
+            ev.append(f"Open work order: {r0['wo_id']} ({r0['type']}, {r0['status']}, open {max_age_days:.0f}d{sla_txt}, assignee: {role_str})")
         elif active_wo is not None and active_wo["status"] == "closed":
             ev.append(
-                f"{active_wo['wo_id']} closed at {active_wo.get('closed_at')} "
+                f"Closed work order: {active_wo['wo_id']} closed at {active_wo.get('closed_at')} "
                 f"(resolution_code: {active_wo.get('resolution_code')})"
             )
 

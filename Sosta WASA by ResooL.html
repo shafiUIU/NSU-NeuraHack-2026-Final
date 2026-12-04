@@ -749,6 +749,14 @@ function ownershipSectionHtml(c, d) {
   </div>`;
 }
 
+function evLineHtml(e) {
+  const s = String(e || "");
+  const idx = s.indexOf(":");
+  return idx > 0 && idx < 52
+    ? `• <b>${esc(s.slice(0, idx + 1))}</b>${esc(s.slice(idx + 1))}`
+    : `• ${esc(s)}`;
+}
+
 function caseView(c, d) {
   const rank = d.cases.findIndex(x => x.id === c.id) + 1;
   const alert = state.lang === "en"
@@ -762,7 +770,7 @@ function caseView(c, d) {
     <p style="margin:0 0 10px;color:var(--mute);font-size:14px">${esc(c.pattern)}</p>
     <p style="margin:0 0 12px">${cpill(c)} ${c.review ? '<span class="pill bad">Review required: no auto-dispatch</span>' : ""} ${c.feed !== "live" ? `<span class="pill warn">Pressure feed ${esc(c.feed)}</span>` : ""} ${c.frozen ? '<span class="pill warn">Rank frozen</span>' : ""}</p>
     <dl>
-      <dt>Evidence</dt><dd>${c.ev.map(e => "• " + esc(e)).join("<br>")}</dd>
+      <dt>Evidence</dt><dd>${c.ev.map(evLineHtml).join("<br>")}</dd>
       <dt>Impact</dt><dd>${esc(c.impact)}</dd>
       <dt>Next step</dt><dd><b>${esc(c.next)}</b></dd>
       <dt>Caveat</dt><dd>${esc(c.caveat)}</dd>
