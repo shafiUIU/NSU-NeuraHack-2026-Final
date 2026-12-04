@@ -69,7 +69,67 @@ All files inside [`Data_Pack/`](Data_Pack/) remain strictly untouched. On startu
 
 ## 4. Architecture, 4 Intelligence Roles & Scenarios (A–E)
 
-Full end-to-end architecture diagram and stage walkthrough: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([`docs/architecture.png`](docs/architecture.png)).
+![Sosta WASA by ResooL Architecture Diagram](docs/architecture.png)
+
+<details>
+<summary><b>Interactive Mermaid Flowchart &amp; 6-Stage Data Flow (`ingest → roles → fusion → app → monitoring`)</b></summary>
+
+```mermaid
+flowchart TD
+  subgraph S["1. Data Sources & Upload"]
+    DP["Data_Pack + Extended + Weather"]
+    UP["Upload / Replay (UI, API, CLI)"]
+  end
+
+  subgraph I["2. Ingest & Validation"]
+    ING["Schema Validator & Quirk Handler"]
+    REJ[("Rejected Log (invalid_ingest.csv)")]
+  end
+
+  subgraph R["3. Intelligence Roles (CPU)"]
+    R1["Temporal / NRW Anomaly"]
+    R2["Hydraulic & WO Stress"]
+    R3["Citizen Reports NLP"]
+    R4["Impact Ranker + Fallback"]
+  end
+
+  subgraph F["4. Fusion Policy"]
+    FUS["Conflict & Uncertainty Policy (Confidence, review_required, EN/BN)"]
+  end
+
+  subgraph A["5. App & Workflow"]
+    API["FastAPI + SQLite (+ Cache Fallback)"]
+    UI["Sosta WASA by ResooL UI"]
+  end
+
+  subgraph M["6. Monitoring & Load"]
+    OBS["/health, /metrics, Logs"]
+    LT["Load Test (Latency & Errors)"]
+  end
+
+  DP --> ING
+  UP --> ING
+  ING -->|invalid| REJ
+  ING -->|valid| R1 & R2 & R3 & R4
+  R1 & R2 & R3 & R4 --> FUS
+  FUS --> API
+  API --> UI
+  API --> OBS
+  API -.->|benchmarked by| LT
+```
+
+</details>
+
+| Stage | Module(s) | Core Responsibility |
+|---|---|---|
+| **1. Data & Replay** | `Data_Pack/`, `data/extended/`, `data/external/` | 8 starter tables + 46-day extended history (`368` metric rows) + Open-Meteo Dhaka weather + Scenarios **A–E** |
+| **2. Ingest & Validation** | [`backend/engine/ingest.py`](backend/engine/ingest.py) | Draft 2020-12 validation, pipe-flag & `"null"` normalization, PII redaction, `6/6` `invalid_ingest.csv` quarantine |
+| **3. Intelligence Roles** | [`backend/engine/roles/`](backend/engine/roles/) | 4 CPU-ready roles (`temporal`, `hydraulic`, `citizen_nlp`, `impact_ranker`) + deterministic `fallback-rules v0.1` |
+| **4. Fusion Policy** | [`backend/engine/fusion.py`](backend/engine/fusion.py) | Cross-role conflict resolution, Scenario **C** stale/offline rank freeze + caps, evidence-bound EN/বাংলা alerts |
+| **5. App & Workflow** | [`backend/app/`](backend/app/), [`Sosta WASA by ResooL.html`](Sosta%20WASA%20by%20ResooL.html) | FastAPI REST API, SQLite ownership/audit + `503` cached read-only fallback, Queue + Ward map + Case UI |
+| **6. Monitoring & Load** | `/health`, `/metrics`, [`load_test/run_load_test.py`](load_test/run_load_test.py) | PII-redacted JSON logs, runtime latency/error telemetry, concurrent benchmarks ([`docs/LOAD_TEST.md`](docs/LOAD_TEST.md)) |
+
+Full stage-by-stage walkthrough: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 - **Role 1 — Temporal / NRW Anomaly ([`temporal.py`](backend/engine/roles/temporal.py)):** Strict causal `shift(1)` 14-day rolling baselines, positive CUSUM drift tracking, `IsolationForest(n_estimators=200)` fitted strictly on normal history, billing-batch negative apparent-loss separation, and Open-Meteo `rain_7d_mm` trailing 7-day rainfall + `heat_anomaly_c` context.
 - **Role 2 — Hydraulic & WO Stress ([`hydraulic.py`](backend/engine/roles/hydraulic.py)):** 72h recent pressure alerts, calibrated `LogisticRegression`, open work-order age & SLA urgency, `illegal_connection_review` audit-only safety labeling, and per-DMA `live`/`stale`/`offline` sensor health retaining original observation timestamps (`metric obs ... retained`).
